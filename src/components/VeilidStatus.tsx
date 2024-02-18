@@ -1,10 +1,7 @@
+import { Code, Heading, Stack, Text } from '@chakra-ui/react';
 import { useVeilidStateSelector } from '../hooks/veilid-hooks';
 
 export const VeilidStatus = () => {
-  const numPeers = useVeilidStateSelector(
-    (state) => state.network?.peers.length
-  );
-
   const nodeId = useVeilidStateSelector(
     (state) =>
       (
@@ -13,20 +10,20 @@ export const VeilidStatus = () => {
       )?.[0]
   );
 
-  const attachmentState = useVeilidStateSelector((state) => {
-    return state.attachment?.state;
-  });
+  const attachmentState =
+    useVeilidStateSelector((state) => {
+      return state.attachment?.state;
+    }) ?? 'Detached';
 
   return (
-    <>
-      <h2>Veilid status</h2>
-      <p>
-        Node ID: &nbsp;
-        <input readOnly value={nodeId ?? ''} className="node-id-input" />
-      </p>
-      <p>
-        peers: {numPeers || 0} | {attachmentState ?? 'Detached'}
-      </p>
-    </>
+    <Stack>
+      <Heading as="h3" size="md">
+        Veilid node info
+      </Heading>
+      <Text>Node id: {nodeId && <Code>{nodeId}</Code>}</Text>
+      <Text>
+        Attachment state: <Code>{attachmentState}</Code>
+      </Text>
+    </Stack>
   );
 };

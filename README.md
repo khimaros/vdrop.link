@@ -1,4 +1,4 @@
-# Veilid example for a ReactJS application
+# vdrop.link
 
 ## Setup
 

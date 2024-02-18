@@ -1,5 +1,34 @@
 let wasm;
 
+const heap = new Array(128).fill(undefined);
+
+heap.push(undefined, null, true, false);
+
+function getObject(idx) { return heap[idx]; }
+
+let heap_next = heap.length;
+
+function dropObject(idx) {
+    if (idx < 132) return;
+    heap[idx] = heap_next;
+    heap_next = idx;
+}
+
+function takeObject(idx) {
+    const ret = getObject(idx);
+    dropObject(idx);
+    return ret;
+}
+
+function addHeapObject(obj) {
+    if (heap_next === heap.length) heap.push(heap.length + 1);
+    const idx = heap_next;
+    heap_next = heap[idx];
+
+    heap[idx] = obj;
+    return idx;
+}
+
 const cachedTextDecoder = (typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { ignoreBOM: true, fatal: true }) : { decode: () => { throw Error('TextDecoder not available') } } );
 
 if (typeof TextDecoder !== 'undefined') { cachedTextDecoder.decode(); };
@@ -16,35 +45,6 @@ function getUint8Memory0() {
 function getStringFromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return cachedTextDecoder.decode(getUint8Memory0().subarray(ptr, ptr + len));
-}
-
-const heap = new Array(128).fill(undefined);
-
-heap.push(undefined, null, true, false);
-
-let heap_next = heap.length;
-
-function addHeapObject(obj) {
-    if (heap_next === heap.length) heap.push(heap.length + 1);
-    const idx = heap_next;
-    heap_next = heap[idx];
-
-    heap[idx] = obj;
-    return idx;
-}
-
-function getObject(idx) { return heap[idx]; }
-
-function dropObject(idx) {
-    if (idx < 132) return;
-    heap[idx] = heap_next;
-    heap_next = idx;
-}
-
-function takeObject(idx) {
-    const ret = getObject(idx);
-    dropObject(idx);
-    return ret;
 }
 
 function isLikeNone(x) {
@@ -227,15 +227,11 @@ function makeMutClosure(arg0, arg1, dtor, f) {
     return real;
 }
 function __wbg_adapter_50(arg0, arg1, arg2) {
-    wasm._dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h5a514813447b7e69(arg0, arg1, addHeapObject(arg2));
+    wasm.wasm_bindgen__convert__closures__invoke1_mut__h1121768a0d2649d2(arg0, arg1, addHeapObject(arg2));
 }
 
 function __wbg_adapter_53(arg0, arg1) {
-    wasm._dyn_core__ops__function__FnMut_____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__hcd6e678ac751a24f(arg0, arg1);
-}
-
-function __wbg_adapter_56(arg0, arg1) {
-    wasm._dyn_core__ops__function__FnMut_____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h3f8bf456d90b8d27(arg0, arg1);
+    wasm.wasm_bindgen__convert__closures__invoke0_mut__h1e43e59280232723(arg0, arg1);
 }
 
 let stack_pointer = 128;
@@ -245,22 +241,37 @@ function addBorrowedObject(obj) {
     heap[--stack_pointer] = obj;
     return stack_pointer;
 }
-function __wbg_adapter_59(arg0, arg1, arg2) {
+function __wbg_adapter_56(arg0, arg1, arg2) {
     try {
-        wasm._dyn_core__ops__function__FnMut___A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h62f177e4a2b4cac2(arg0, arg1, addBorrowedObject(arg2));
+        wasm._dyn_core__ops__function__FnMut___A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__hb29d0082da0fdbf4(arg0, arg1, addBorrowedObject(arg2));
     } finally {
         heap[stack_pointer++] = undefined;
     }
 }
 
+function __wbg_adapter_59(arg0, arg1) {
+    wasm._dyn_core__ops__function__FnMut_____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h4c28f7d4fb4734a9(arg0, arg1);
+}
+
 function __wbg_adapter_62(arg0, arg1, arg2) {
-    wasm._dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__hedb4303df6847ae4(arg0, arg1, addHeapObject(arg2));
+    wasm.wasm_bindgen__convert__closures__invoke1_mut__h3ac319385bec47ae(arg0, arg1, addHeapObject(arg2));
 }
 
 function __wbg_adapter_65(arg0, arg1, arg2) {
-    wasm._dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h875446f345036f64(arg0, arg1, addHeapObject(arg2));
+    wasm.wasm_bindgen__convert__closures__invoke1_mut__h830ada264719441e(arg0, arg1, addHeapObject(arg2));
 }
 
+function getArrayU8FromWasm0(ptr, len) {
+    ptr = ptr >>> 0;
+    return getUint8Memory0().subarray(ptr / 1, ptr / 1 + len);
+}
+
+function passArray8ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 1, 1) >>> 0;
+    getUint8Memory0().set(arg, ptr / 1);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
 /**
 */
 export function initialize_veilid_wasm() {
@@ -353,8 +364,8 @@ export function release_routing_context(id) {
 * @param {number} id
 * @returns {number}
 */
-export function routing_context_with_privacy(id) {
-    const ret = wasm.routing_context_with_privacy(id);
+export function routing_context_with_default_safety(id) {
+    const ret = wasm.routing_context_with_default_safety(id);
     return ret >>> 0;
 }
 
@@ -363,10 +374,10 @@ export function routing_context_with_privacy(id) {
 * @param {string} safety_selection
 * @returns {number}
 */
-export function routing_context_with_custom_privacy(id, safety_selection) {
+export function routing_context_with_safety(id, safety_selection) {
     const ptr0 = passStringToWasm0(safety_selection, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.routing_context_with_custom_privacy(id, ptr0, len0);
+    const ret = wasm.routing_context_with_safety(id, ptr0, len0);
     return ret >>> 0;
 }
 
@@ -380,6 +391,15 @@ export function routing_context_with_sequencing(id, sequencing) {
     const len0 = WASM_VECTOR_LEN;
     const ret = wasm.routing_context_with_sequencing(id, ptr0, len0);
     return ret >>> 0;
+}
+
+/**
+* @param {number} id
+* @returns {Promise<any>}
+*/
+export function routing_context_safety(id) {
+    const ret = wasm.routing_context_safety(id);
+    return takeObject(ret);
 }
 
 /**
@@ -428,7 +448,7 @@ export function routing_context_create_dht_record(id, schema, kind) {
 /**
 * @param {number} id
 * @param {string} key
-* @param {string | undefined} writer
+* @param {string | undefined} [writer]
 * @returns {Promise<any>}
 */
 export function routing_context_open_dht_record(id, key, writer) {
@@ -1040,7 +1060,7 @@ export function crypto_aead_overhead(kind) {
 * @param {string} body
 * @param {string} nonce
 * @param {string} shared_secret
-* @param {string | undefined} associated_data
+* @param {string | undefined} [associated_data]
 * @returns {Promise<any>}
 */
 export function crypto_decrypt_aead(kind, body, nonce, shared_secret, associated_data) {
@@ -1061,7 +1081,7 @@ export function crypto_decrypt_aead(kind, body, nonce, shared_secret, associated
 * @param {string} body
 * @param {string} nonce
 * @param {string} shared_secret
-* @param {string | undefined} associated_data
+* @param {string | undefined} [associated_data]
 * @returns {Promise<any>}
 */
 export function crypto_encrypt_aead(kind, body, nonce, shared_secret, associated_data) {
@@ -1096,11 +1116,23 @@ export function crypto_crypt_no_auth(kind, body, nonce, shared_secret) {
 }
 
 /**
-* @returns {bigint}
+* @returns {string}
 */
 export function now() {
-    const ret = wasm.now();
-    return BigInt.asUintN(64, ret);
+    let deferred1_0;
+    let deferred1_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.now(retptr);
+        var r0 = getInt32Memory0()[retptr / 4 + 0];
+        var r1 = getInt32Memory0()[retptr / 4 + 1];
+        deferred1_0 = r0;
+        deferred1_1 = r1;
+        return getStringFromWasm0(r0, r1);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+    }
 }
 
 /**
@@ -1149,13 +1181,8 @@ function handleError(f, args) {
         wasm.__wbindgen_exn_store(addHeapObject(e));
     }
 }
-
-function getArrayU8FromWasm0(ptr, len) {
-    ptr = ptr >>> 0;
-    return getUint8Memory0().subarray(ptr / 1, ptr / 1 + len);
-}
-function __wbg_adapter_396(arg0, arg1, arg2, arg3) {
-    wasm.wasm_bindgen__convert__closures__invoke2_mut__h33a0d0912cbb4f9f(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
+function __wbg_adapter_440(arg0, arg1, arg2, arg3) {
+    wasm.wasm_bindgen__convert__closures__invoke2_mut__h9c6ee8e259748116(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
 const VeilidRoutingContextFinalization = new FinalizationRegistry(ptr => wasm.__wbg_veilidroutingcontext_free(ptr >>> 0));
@@ -1195,7 +1222,8 @@ export class VeilidRoutingContext {
             if (r2) {
                 throw takeObject(r1);
             }
-            return VeilidRoutingContext.__wrap(r0);
+            this.__wbg_ptr = r0 >>> 0;
+            return this;
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
         }
@@ -1296,32 +1324,35 @@ export class VeilidRoutingContext {
     * * `call_id` - specifies which call to reply to, and it comes from a VeilidUpdate::AppCall, specifically the VeilidAppCall::id() value.
     * * `message` - is an answer blob to be returned by the remote node's RoutingContext::app_call() function, and may be up to 32768 bytes
     * @param {string} call_id
-    * @param {string} message
+    * @param {Uint8Array} message
     * @returns {Promise<void>}
     */
     static appCallReply(call_id, message) {
         const ptr0 = passStringToWasm0(call_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(message, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passArray8ToWasm0(message, wasm.__wbindgen_malloc);
         const len1 = WASM_VECTOR_LEN;
         const ret = wasm.veilidroutingcontext_appCallReply(ptr0, len0, ptr1, len1);
         return takeObject(ret);
     }
     /**
-    * Turn on sender privacy, enabling the use of safety routes.
+    * Turn on sender privacy, enabling the use of safety routes. This is the default and
+    * calling this function is only necessary if you have previously disable safety or used other parameters.
     * Returns a new instance of VeilidRoutingContext - does not mutate.
     *
     * Default values for hop count, stability and sequencing preferences are used.
     *
-    * Hop count default is dependent on config, but is set to 1 extra hop.
-    * Stability default is to choose 'low latency' routes, preferring them over long-term reliability.
-    * Sequencing default is to have no preference for ordered vs unordered message delivery
+    * * Hop count default is dependent on config, but is set to 1 extra hop.
+    * * Stability default is to choose 'low latency' routes, preferring them over long-term reliability.
+    * * Sequencing default is to have no preference for ordered vs unordered message delivery
+    *
+    * To customize the safety selection in use, use [VeilidRoutingContext::withSafety].
     * @returns {VeilidRoutingContext}
     */
-    withPrivacy() {
+    withDefaultSafety() {
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            wasm.veilidroutingcontext_withPrivacy(retptr, this.__wbg_ptr);
+            wasm.veilidroutingcontext_withDefaultSafety(retptr, this.__wbg_ptr);
             var r0 = getInt32Memory0()[retptr / 4 + 0];
             var r1 = getInt32Memory0()[retptr / 4 + 1];
             var r2 = getInt32Memory0()[retptr / 4 + 2];
@@ -1334,15 +1365,15 @@ export class VeilidRoutingContext {
         }
     }
     /**
-    * Turn on privacy using a custom `SafetySelection`.
+    * Use a custom [SafetySelection]. Can be used to disable safety via [SafetySelection::Unsafe]
     * Returns a new instance of VeilidRoutingContext - does not mutate.
     * @param {SafetySelection} safety_selection
     * @returns {VeilidRoutingContext}
     */
-    withCustomPrivacy(safety_selection) {
+    withSafety(safety_selection) {
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            wasm.veilidroutingcontext_withCustomPrivacy(retptr, this.__wbg_ptr, addHeapObject(safety_selection));
+            wasm.veilidroutingcontext_withSafety(retptr, this.__wbg_ptr, addHeapObject(safety_selection));
             var r0 = getInt32Memory0()[retptr / 4 + 0];
             var r1 = getInt32Memory0()[retptr / 4 + 1];
             var r2 = getInt32Memory0()[retptr / 4 + 2];
@@ -1376,6 +1407,26 @@ export class VeilidRoutingContext {
         }
     }
     /**
+    * Get the safety selection in use on this routing context
+    * @returns the SafetySelection currently in use if successful.
+    * @returns {SafetySelection}
+    */
+    safety() {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.veilidroutingcontext_safety(retptr, this.__wbg_ptr);
+            var r0 = getInt32Memory0()[retptr / 4 + 0];
+            var r1 = getInt32Memory0()[retptr / 4 + 1];
+            var r2 = getInt32Memory0()[retptr / 4 + 2];
+            if (r2) {
+                throw takeObject(r1);
+            }
+            return takeObject(r0);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
     * App-level unidirectional message that does not expect any value to be returned.
     *
     * Veilid apps may use this for arbitrary message passing.
@@ -1386,7 +1437,7 @@ export class VeilidRoutingContext {
     appMessage(target_string, message) {
         const ptr0 = passStringToWasm0(target_string, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(message, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passArray8ToWasm0(message, wasm.__wbindgen_malloc);
         const len1 = WASM_VECTOR_LEN;
         const ret = wasm.veilidroutingcontext_appMessage(this.__wbg_ptr, ptr0, len0, ptr1, len1);
         return takeObject(ret);
@@ -1396,14 +1447,14 @@ export class VeilidRoutingContext {
     *
     * Veilid apps may use this for arbitrary message passing.
     *
-    * @param {string} target_string - can be either a direct node id or a private route, base64Url encoded.
-    * @param {string} message - an arbitrary message blob of up to `32768` bytes, base64Url encoded.
-    * @returns an answer blob of up to `32768` bytes, base64Url encoded.
+    * @param {string} target_string - can be either a direct node id or a private route.
+    * @param {Uint8Array} message - an arbitrary message blob of up to `32768` bytes.
+    * @returns {Uint8Array} an answer blob of up to `32768` bytes.
     */
     appCall(target_string, request) {
         const ptr0 = passStringToWasm0(target_string, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(request, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passArray8ToWasm0(request, wasm.__wbindgen_malloc);
         const len1 = WASM_VECTOR_LEN;
         const ret = wasm.veilidroutingcontext_appCall(this.__wbg_ptr, ptr0, len0, ptr1, len1);
         return takeObject(ret);
@@ -1475,7 +1526,7 @@ export class VeilidRoutingContext {
     * May pull the latest value from the network, but by settings 'force_refresh' you can force a network data refresh.
     *
     * Returns `undefined` if the value subkey has not yet been set.
-    * Returns base64Url encoded `data` if the value subkey has valid data.
+    * Returns a Uint8Array of `data` if the value subkey has valid data.
     * @param {string} key
     * @param {number} subKey
     * @param {boolean} forceRefresh
@@ -1491,16 +1542,16 @@ export class VeilidRoutingContext {
     * Pushes a changed subkey value to the network
     *
     * Returns `undefined` if the value was successfully put.
-    * Returns base64Url encoded `data` if the value put was older than the one available on the network.
+    * Returns a Uint8Array of `data` if the value put was older than the one available on the network.
     * @param {string} key
     * @param {number} subKey
-    * @param {string} data
+    * @param {Uint8Array} data
     * @returns {Promise<ValueData | undefined>}
     */
     setDhtValue(key, subKey, data) {
         const ptr0 = passStringToWasm0(key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(data, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
         const len1 = WASM_VECTOR_LEN;
         const ret = wasm.veilidroutingcontext_setDhtValue(this.__wbg_ptr, ptr0, len0, subKey, ptr1, len1);
         return takeObject(ret);
@@ -1511,14 +1562,6 @@ const VeilidTableDBFinalization = new FinalizationRegistry(ptr => wasm.__wbg_vei
 /**
 */
 export class VeilidTableDB {
-
-    static __wrap(ptr) {
-        ptr = ptr >>> 0;
-        const obj = Object.create(VeilidTableDB.prototype);
-        obj.__wbg_ptr = ptr;
-        VeilidTableDBFinalization.register(obj, obj.__wbg_ptr, obj);
-        return obj;
-    }
 
     __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
@@ -1541,7 +1584,8 @@ export class VeilidTableDB {
         const ptr0 = passStringToWasm0(tableName, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.veilidtabledb_new(ptr0, len0, columnCount);
-        return VeilidTableDB.__wrap(ret);
+        this.__wbg_ptr = ret >>> 0;
+        return this;
     }
     /**
     * Get or create the TableDB database table.
@@ -1563,11 +1607,11 @@ export class VeilidTableDB {
     /**
     * Read a key from a column in the TableDB immediately.
     * @param {number} columnId
-    * @param {string} key
-    * @returns {Promise<string | undefined>}
+    * @param {Uint8Array} key
+    * @returns {Promise<Uint8Array | undefined>}
     */
     load(columnId, key) {
-        const ptr0 = passStringToWasm0(key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passArray8ToWasm0(key, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.veilidtabledb_load(this.__wbg_ptr, columnId, ptr0, len0);
         return takeObject(ret);
@@ -1576,14 +1620,14 @@ export class VeilidTableDB {
     * Store a key with a value in a column in the TableDB.
     * Performs a single transaction immediately.
     * @param {number} columnId
-    * @param {string} key
-    * @param {string} value
+    * @param {Uint8Array} key
+    * @param {Uint8Array} value
     * @returns {Promise<void>}
     */
     store(columnId, key, value) {
-        const ptr0 = passStringToWasm0(key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passArray8ToWasm0(key, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(value, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passArray8ToWasm0(value, wasm.__wbindgen_malloc);
         const len1 = WASM_VECTOR_LEN;
         const ret = wasm.veilidtabledb_store(this.__wbg_ptr, columnId, ptr0, len0, ptr1, len1);
         return takeObject(ret);
@@ -1591,11 +1635,11 @@ export class VeilidTableDB {
     /**
     * Delete key with from a column in the TableDB.
     * @param {number} columnId
-    * @param {string} key
-    * @returns {Promise<string | undefined>}
+    * @param {Uint8Array} key
+    * @returns {Promise<Uint8Array | undefined>}
     */
     delete(columnId, key) {
-        const ptr0 = passStringToWasm0(key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passArray8ToWasm0(key, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.veilidtabledb_delete(this.__wbg_ptr, columnId, ptr0, len0);
         return takeObject(ret);
@@ -1603,9 +1647,9 @@ export class VeilidTableDB {
     /**
     * Get the list of keys in a column of the TableDB.
     *
-    * Returns an array of base64Url encoded keys.
+    * Returns an array of Uint8Array keys.
     * @param {number} columnId
-    * @returns {Promise<string[]>}
+    * @returns {Promise<Uint8Array[]>}
     */
     getKeys(columnId) {
         const ret = wasm.veilidtabledb_getKeys(this.__wbg_ptr, columnId);
@@ -1653,7 +1697,8 @@ export class VeilidTableDBTransaction {
     */
     constructor() {
         const ret = wasm.veilidtabledbtransaction_new();
-        return VeilidTableDBTransaction.__wrap(ret);
+        this.__wbg_ptr = ret >>> 0;
+        return this;
     }
     /**
     * Commit the transaction. Performs all actions atomically.
@@ -1683,15 +1728,15 @@ export class VeilidTableDBTransaction {
     * Store a key with a value in a column in the TableDB.
     * Does not modify TableDB until `.commit()` is called.
     * @param {number} col
-    * @param {string} key
-    * @param {string} value
+    * @param {Uint8Array} key
+    * @param {Uint8Array} value
     */
     store(col, key, value) {
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr0 = passArray8ToWasm0(key, wasm.__wbindgen_malloc);
             const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(value, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr1 = passArray8ToWasm0(value, wasm.__wbindgen_malloc);
             const len1 = WASM_VECTOR_LEN;
             wasm.veilidtabledbtransaction_store(retptr, this.__wbg_ptr, col, ptr0, len0, ptr1, len1);
             var r0 = getInt32Memory0()[retptr / 4 + 0];
@@ -1706,12 +1751,12 @@ export class VeilidTableDBTransaction {
     /**
     * Delete key with from a column in the TableDB
     * @param {number} col
-    * @param {string} key
+    * @param {Uint8Array} key
     */
     deleteKey(col, key) {
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr0 = passArray8ToWasm0(key, wasm.__wbindgen_malloc);
             const len0 = WASM_VECTOR_LEN;
             wasm.veilidtabledbtransaction_deleteKey(retptr, this.__wbg_ptr, col, ptr0, len0);
             var r0 = getInt32Memory0()[retptr / 4 + 0];
@@ -1965,11 +2010,9 @@ export class veilidCrypto {
     /**
     * @param {string} kind
     * @param {number} len
-    * @returns {string}
+    * @returns {Uint8Array}
     */
     static randomBytes(kind, len) {
-        let deferred3_0;
-        let deferred3_1;
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
@@ -1979,18 +2022,14 @@ export class veilidCrypto {
             var r1 = getInt32Memory0()[retptr / 4 + 1];
             var r2 = getInt32Memory0()[retptr / 4 + 2];
             var r3 = getInt32Memory0()[retptr / 4 + 3];
-            var ptr2 = r0;
-            var len2 = r1;
             if (r3) {
-                ptr2 = 0; len2 = 0;
                 throw takeObject(r2);
             }
-            deferred3_0 = ptr2;
-            deferred3_1 = len2;
-            return getStringFromWasm0(ptr2, len2);
+            var v2 = getArrayU8FromWasm0(r0, r1).slice();
+            wasm.__wbindgen_free(r0, r1 * 1, 1);
+            return v2;
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
-            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
         }
     }
     /**
@@ -2016,8 +2055,8 @@ export class veilidCrypto {
     }
     /**
     * @param {string} kind
-    * @param {string} password
-    * @param {string} salt
+    * @param {Uint8Array} password
+    * @param {Uint8Array} salt
     * @returns {string}
     */
     static hashPassword(kind, password, salt) {
@@ -2027,9 +2066,9 @@ export class veilidCrypto {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(password, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr1 = passArray8ToWasm0(password, wasm.__wbindgen_malloc);
             const len1 = WASM_VECTOR_LEN;
-            const ptr2 = passStringToWasm0(salt, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr2 = passArray8ToWasm0(salt, wasm.__wbindgen_malloc);
             const len2 = WASM_VECTOR_LEN;
             wasm.veilidcrypto_hashPassword(retptr, ptr0, len0, ptr1, len1, ptr2, len2);
             var r0 = getInt32Memory0()[retptr / 4 + 0];
@@ -2052,7 +2091,7 @@ export class veilidCrypto {
     }
     /**
     * @param {string} kind
-    * @param {string} password
+    * @param {Uint8Array} password
     * @param {string} password_hash
     * @returns {boolean}
     */
@@ -2061,7 +2100,7 @@ export class veilidCrypto {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(password, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr1 = passArray8ToWasm0(password, wasm.__wbindgen_malloc);
             const len1 = WASM_VECTOR_LEN;
             const ptr2 = passStringToWasm0(password_hash, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len2 = WASM_VECTOR_LEN;
@@ -2079,8 +2118,8 @@ export class veilidCrypto {
     }
     /**
     * @param {string} kind
-    * @param {string} password
-    * @param {string} salt
+    * @param {Uint8Array} password
+    * @param {Uint8Array} salt
     * @returns {string}
     */
     static deriveSharedSecret(kind, password, salt) {
@@ -2090,9 +2129,9 @@ export class veilidCrypto {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(password, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr1 = passArray8ToWasm0(password, wasm.__wbindgen_malloc);
             const len1 = WASM_VECTOR_LEN;
-            const ptr2 = passStringToWasm0(salt, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr2 = passArray8ToWasm0(salt, wasm.__wbindgen_malloc);
             const len2 = WASM_VECTOR_LEN;
             wasm.veilidcrypto_deriveSharedSecret(retptr, ptr0, len0, ptr1, len1, ptr2, len2);
             var r0 = getInt32Memory0()[retptr / 4 + 0];
@@ -2175,14 +2214,14 @@ export class veilidCrypto {
     }
     /**
     * @param {string[]} node_ids
-    * @param {string} data
+    * @param {Uint8Array} data
     * @param {string[]} signatures
     * @returns {string[]}
     */
     static verifySignatures(node_ids, data, signatures) {
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(data, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
             const len0 = WASM_VECTOR_LEN;
             wasm.veilidcrypto_verifySignatures(retptr, addHeapObject(node_ids), ptr0, len0, addHeapObject(signatures));
             var r0 = getInt32Memory0()[retptr / 4 + 0];
@@ -2197,14 +2236,14 @@ export class veilidCrypto {
         }
     }
     /**
-    * @param {string} data
+    * @param {Uint8Array} data
     * @param {string[]} key_pairs
     * @returns {string[]}
     */
     static generateSignatures(data, key_pairs) {
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(data, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
             const len0 = WASM_VECTOR_LEN;
             wasm.veilidcrypto_generateSignatures(retptr, ptr0, len0, addHeapObject(key_pairs));
             var r0 = getInt32Memory0()[retptr / 4 + 0];
@@ -2250,7 +2289,7 @@ export class veilidCrypto {
     }
     /**
     * @param {string} kind
-    * @param {string} data
+    * @param {Uint8Array} data
     * @returns {string}
     */
     static generateHash(kind, data) {
@@ -2260,7 +2299,7 @@ export class veilidCrypto {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(data, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr1 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
             const len1 = WASM_VECTOR_LEN;
             wasm.veilidcrypto_generateHash(retptr, ptr0, len0, ptr1, len1);
             var r0 = getInt32Memory0()[retptr / 4 + 0];
@@ -2310,7 +2349,7 @@ export class veilidCrypto {
     }
     /**
     * @param {string} kind
-    * @param {string} data
+    * @param {Uint8Array} data
     * @param {string} hash
     * @returns {boolean}
     */
@@ -2319,7 +2358,7 @@ export class veilidCrypto {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(data, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr1 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
             const len1 = WASM_VECTOR_LEN;
             const ptr2 = passStringToWasm0(hash, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len2 = WASM_VECTOR_LEN;
@@ -2375,7 +2414,7 @@ export class veilidCrypto {
     * @param {string} kind
     * @param {string} key
     * @param {string} secret
-    * @param {string} data
+    * @param {Uint8Array} data
     * @returns {string}
     */
     static sign(kind, key, secret, data) {
@@ -2389,7 +2428,7 @@ export class veilidCrypto {
             const len1 = WASM_VECTOR_LEN;
             const ptr2 = passStringToWasm0(secret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len2 = WASM_VECTOR_LEN;
-            const ptr3 = passStringToWasm0(data, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr3 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
             const len3 = WASM_VECTOR_LEN;
             wasm.veilidcrypto_sign(retptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
             var r0 = getInt32Memory0()[retptr / 4 + 0];
@@ -2413,7 +2452,7 @@ export class veilidCrypto {
     /**
     * @param {string} kind
     * @param {string} key
-    * @param {string} data
+    * @param {Uint8Array} data
     * @param {string} signature
     */
     static verify(kind, key, data, signature) {
@@ -2423,7 +2462,7 @@ export class veilidCrypto {
             const len0 = WASM_VECTOR_LEN;
             const ptr1 = passStringToWasm0(key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len1 = WASM_VECTOR_LEN;
-            const ptr2 = passStringToWasm0(data, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr2 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
             const len2 = WASM_VECTOR_LEN;
             const ptr3 = passStringToWasm0(signature, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len3 = WASM_VECTOR_LEN;
@@ -2460,103 +2499,89 @@ export class veilidCrypto {
     }
     /**
     * @param {string} kind
-    * @param {string} body
+    * @param {Uint8Array} body
     * @param {string} nonce
     * @param {string} shared_secret
-    * @param {string | undefined} associated_data
-    * @returns {string}
+    * @param {Uint8Array | undefined} [associated_data]
+    * @returns {Uint8Array}
     */
     static decryptAead(kind, body, nonce, shared_secret, associated_data) {
-        let deferred7_0;
-        let deferred7_1;
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(body, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr1 = passArray8ToWasm0(body, wasm.__wbindgen_malloc);
             const len1 = WASM_VECTOR_LEN;
             const ptr2 = passStringToWasm0(nonce, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len2 = WASM_VECTOR_LEN;
             const ptr3 = passStringToWasm0(shared_secret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len3 = WASM_VECTOR_LEN;
-            var ptr4 = isLikeNone(associated_data) ? 0 : passStringToWasm0(associated_data, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            var ptr4 = isLikeNone(associated_data) ? 0 : passArray8ToWasm0(associated_data, wasm.__wbindgen_malloc);
             var len4 = WASM_VECTOR_LEN;
             wasm.veilidcrypto_decryptAead(retptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4);
             var r0 = getInt32Memory0()[retptr / 4 + 0];
             var r1 = getInt32Memory0()[retptr / 4 + 1];
             var r2 = getInt32Memory0()[retptr / 4 + 2];
             var r3 = getInt32Memory0()[retptr / 4 + 3];
-            var ptr6 = r0;
-            var len6 = r1;
             if (r3) {
-                ptr6 = 0; len6 = 0;
                 throw takeObject(r2);
             }
-            deferred7_0 = ptr6;
-            deferred7_1 = len6;
-            return getStringFromWasm0(ptr6, len6);
+            var v6 = getArrayU8FromWasm0(r0, r1).slice();
+            wasm.__wbindgen_free(r0, r1 * 1, 1);
+            return v6;
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
-            wasm.__wbindgen_free(deferred7_0, deferred7_1, 1);
         }
     }
     /**
     * @param {string} kind
-    * @param {string} body
+    * @param {Uint8Array} body
     * @param {string} nonce
     * @param {string} shared_secret
-    * @param {string | undefined} associated_data
-    * @returns {string}
+    * @param {Uint8Array | undefined} [associated_data]
+    * @returns {Uint8Array}
     */
     static encryptAead(kind, body, nonce, shared_secret, associated_data) {
-        let deferred7_0;
-        let deferred7_1;
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(body, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr1 = passArray8ToWasm0(body, wasm.__wbindgen_malloc);
             const len1 = WASM_VECTOR_LEN;
             const ptr2 = passStringToWasm0(nonce, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len2 = WASM_VECTOR_LEN;
             const ptr3 = passStringToWasm0(shared_secret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len3 = WASM_VECTOR_LEN;
-            var ptr4 = isLikeNone(associated_data) ? 0 : passStringToWasm0(associated_data, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            var ptr4 = isLikeNone(associated_data) ? 0 : passArray8ToWasm0(associated_data, wasm.__wbindgen_malloc);
             var len4 = WASM_VECTOR_LEN;
             wasm.veilidcrypto_encryptAead(retptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4);
             var r0 = getInt32Memory0()[retptr / 4 + 0];
             var r1 = getInt32Memory0()[retptr / 4 + 1];
             var r2 = getInt32Memory0()[retptr / 4 + 2];
             var r3 = getInt32Memory0()[retptr / 4 + 3];
-            var ptr6 = r0;
-            var len6 = r1;
             if (r3) {
-                ptr6 = 0; len6 = 0;
                 throw takeObject(r2);
             }
-            deferred7_0 = ptr6;
-            deferred7_1 = len6;
-            return getStringFromWasm0(ptr6, len6);
+            var v6 = getArrayU8FromWasm0(r0, r1).slice();
+            wasm.__wbindgen_free(r0, r1 * 1, 1);
+            return v6;
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
-            wasm.__wbindgen_free(deferred7_0, deferred7_1, 1);
         }
     }
     /**
     * @param {string} kind
-    * @param {string} body
+    * @param {Uint8Array} body
     * @param {string} nonce
     * @param {string} shared_secret
-    * @returns {string}
+    * @returns {Uint8Array}
     */
     static cryptNoAuth(kind, body, nonce, shared_secret) {
-        let deferred6_0;
-        let deferred6_1;
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(body, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const ptr1 = passArray8ToWasm0(body, wasm.__wbindgen_malloc);
             const len1 = WASM_VECTOR_LEN;
             const ptr2 = passStringToWasm0(nonce, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len2 = WASM_VECTOR_LEN;
@@ -2567,19 +2592,143 @@ export class veilidCrypto {
             var r1 = getInt32Memory0()[retptr / 4 + 1];
             var r2 = getInt32Memory0()[retptr / 4 + 2];
             var r3 = getInt32Memory0()[retptr / 4 + 3];
-            var ptr5 = r0;
-            var len5 = r1;
             if (r3) {
-                ptr5 = 0; len5 = 0;
                 throw takeObject(r2);
             }
-            deferred6_0 = ptr5;
-            deferred6_1 = len5;
-            return getStringFromWasm0(ptr5, len5);
+            var v5 = getArrayU8FromWasm0(r0, r1).slice();
+            wasm.__wbindgen_free(r0, r1 * 1, 1);
+            return v5;
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
-            wasm.__wbindgen_free(deferred6_0, deferred6_1, 1);
         }
+    }
+    /**
+    * Length of a crypto key in bytes
+    * @returns {number}
+    */
+    static get CRYPTO_KEY_LENGTH() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a crypto key in bytes after encoding to base64url
+    * @returns {number}
+    */
+    static get CRYPTO_KEY_LENGTH_ENCODED() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH_ENCODED();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a hash digest in bytes
+    * @returns {number}
+    */
+    static get HASH_DIGEST_LENGTH() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a hash digest in bytes after encoding to base64url
+    * @returns {number}
+    */
+    static get HASH_DIGEST_LENGTH_ENCODED() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH_ENCODED();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a nonce in bytes
+    * @returns {number}
+    */
+    static get NONCE_LENGTH() {
+        const ret = wasm.veilidcrypto_NONCE_LENGTH();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a nonce in bytes after encoding to base64url
+    * @returns {number}
+    */
+    static get NONCE_LENGTH_ENCODED() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a crypto key in bytes
+    * @returns {number}
+    */
+    static get PUBLIC_KEY_LENGTH() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a crypto key in bytes after encoding to base64url
+    * @returns {number}
+    */
+    static get PUBLIC_KEY_LENGTH_ENCODED() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH_ENCODED();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a route id in bytes
+    * @returns {number}
+    */
+    static get ROUTE_ID_LENGTH() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a route id in bytes after encoding to base64url
+    * @returns {number}
+    */
+    static get ROUTE_ID_LENGTH_ENCODED() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH_ENCODED();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a secret key in bytes
+    * @returns {number}
+    */
+    static get SECRET_KEY_LENGTH() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a secret key in bytes after encoding to base64url
+    * @returns {number}
+    */
+    static get SECRET_KEY_LENGTH_ENCODED() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH_ENCODED();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a shared secret in bytes
+    * @returns {number}
+    */
+    static get SHARED_SECRET_LENGTH() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a shared secret in bytes after encoding to base64url
+    * @returns {number}
+    */
+    static get SHARED_SECRET_LENGTH_ENCODED() {
+        const ret = wasm.veilidcrypto_CRYPTO_KEY_LENGTH_ENCODED();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a signature in bytes
+    * @returns {number}
+    */
+    static get SIGNATURE_LENGTH() {
+        const ret = wasm.veilidcrypto_SIGNATURE_LENGTH();
+        return ret >>> 0;
+    }
+    /**
+    * Length of a signature in bytes after encoding to base64url
+    * @returns {number}
+    */
+    static get SIGNATURE_LENGTH_ENCODED() {
+        const ret = wasm.veilidcrypto_SIGNATURE_LENGTH_ENCODED();
+        return ret >>> 0;
     }
 }
 
@@ -2617,16 +2766,8 @@ async function __wbg_load(module, imports) {
 function __wbg_get_imports() {
     const imports = {};
     imports.wbg = {};
-    imports.wbg.__wbindgen_string_new = function(arg0, arg1) {
-        const ret = getStringFromWasm0(arg0, arg1);
-        return addHeapObject(ret);
-    };
     imports.wbg.__wbindgen_object_drop_ref = function(arg0) {
         takeObject(arg0);
-    };
-    imports.wbg.__wbindgen_error_new = function(arg0, arg1) {
-        const ret = new Error(getStringFromWasm0(arg0, arg1));
-        return addHeapObject(ret);
     };
     imports.wbg.__wbindgen_object_clone_ref = function(arg0) {
         const ret = getObject(arg0);
@@ -2634,6 +2775,18 @@ function __wbg_get_imports() {
     };
     imports.wbg.__wbg_veilidtabledbtransaction_new = function(arg0) {
         const ret = VeilidTableDBTransaction.__wrap(arg0);
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbindgen_string_new = function(arg0, arg1) {
+        const ret = getStringFromWasm0(arg0, arg1);
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbindgen_error_new = function(arg0, arg1) {
+        const ret = new Error(getStringFromWasm0(arg0, arg1));
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbindgen_number_new = function(arg0) {
+        const ret = arg0;
         return addHeapObject(ret);
     };
     imports.wbg.__wbindgen_is_undefined = function(arg0) {
@@ -2688,10 +2841,6 @@ function __wbg_get_imports() {
         const ret = typeof(getObject(arg0)) === 'string';
         return ret;
     };
-    imports.wbg.__wbindgen_number_new = function(arg0) {
-        const ret = arg0;
-        return addHeapObject(ret);
-    };
     imports.wbg.__wbg_new_abda76e883ba8a5f = function() {
         const ret = new Error();
         return addHeapObject(ret);
@@ -2727,10 +2876,10 @@ function __wbg_get_imports() {
         const ret = getObject(arg0) == getObject(arg1);
         return ret;
     };
-    imports.wbg.__wbg_set_bd72c078edfa51ad = function(arg0, arg1, arg2) {
+    imports.wbg.__wbg_set_9182712abebf82ef = function(arg0, arg1, arg2) {
         getObject(arg0)[takeObject(arg1)] = takeObject(arg2);
     };
-    imports.wbg.__wbg_log_46e5cc3abff0c454 = function(arg0, arg1) {
+    imports.wbg.__wbg_log_940082fdbd2bdbbc = function(arg0, arg1) {
         console.log(getStringFromWasm0(arg0, arg1));
     };
     imports.wbg.__wbg_clearTimeout_76877dbc010e786d = function(arg0) {
@@ -2745,49 +2894,60 @@ function __wbg_get_imports() {
         const ret = getObject(arg0) === null;
         return ret;
     };
-    imports.wbg.__wbg_crypto_c48a774b022d20ac = function(arg0) {
+    imports.wbg.__wbg_queueMicrotask_26a89c14c53809c0 = function(arg0) {
+        const ret = getObject(arg0).queueMicrotask;
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbindgen_is_function = function(arg0) {
+        const ret = typeof(getObject(arg0)) === 'function';
+        return ret;
+    };
+    imports.wbg.__wbg_queueMicrotask_118eeb525d584d9a = function(arg0) {
+        queueMicrotask(getObject(arg0));
+    };
+    imports.wbg.__wbg_crypto_d05b68a3572bb8ca = function(arg0) {
         const ret = getObject(arg0).crypto;
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_process_298734cf255a885d = function(arg0) {
+    imports.wbg.__wbg_process_b02b3570280d0366 = function(arg0) {
         const ret = getObject(arg0).process;
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_versions_e2e78e134e3e5d01 = function(arg0) {
+    imports.wbg.__wbg_versions_c1cb42213cedf0f5 = function(arg0) {
         const ret = getObject(arg0).versions;
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_node_1cd7a5d853dbea79 = function(arg0) {
+    imports.wbg.__wbg_node_43b1089f407e4ec2 = function(arg0) {
         const ret = getObject(arg0).node;
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_require_8f08ceecec0f4fee = function() { return handleError(function () {
+    imports.wbg.__wbg_require_9a7e0f667ead4995 = function() { return handleError(function () {
         const ret = module.require;
         return addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_msCrypto_bcb970640f50a1e8 = function(arg0) {
+    imports.wbg.__wbg_msCrypto_10fc94afee92bd76 = function(arg0) {
         const ret = getObject(arg0).msCrypto;
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_getRandomValues_37fa2ca9e4e07fab = function() { return handleError(function (arg0, arg1) {
-        getObject(arg0).getRandomValues(getObject(arg1));
-    }, arguments) };
-    imports.wbg.__wbg_randomFillSync_dc1e9a60c158336d = function() { return handleError(function (arg0, arg1) {
+    imports.wbg.__wbg_randomFillSync_b70ccbdf4926a99d = function() { return handleError(function (arg0, arg1) {
         getObject(arg0).randomFillSync(takeObject(arg1));
     }, arguments) };
-    imports.wbg.__wbg_getwithrefkey_5e6d9547403deab8 = function(arg0, arg1) {
-        const ret = getObject(arg0)[getObject(arg1)];
-        return addHeapObject(ret);
-    };
-    imports.wbg.__wbg_set_841ac57cff3d672b = function(arg0, arg1, arg2) {
-        getObject(arg0)[takeObject(arg1)] = takeObject(arg2);
-    };
+    imports.wbg.__wbg_getRandomValues_7e42b4fb8779dc6d = function() { return handleError(function (arg0, arg1) {
+        getObject(arg0).getRandomValues(getObject(arg1));
+    }, arguments) };
     imports.wbg.__wbg_String_88810dfeb4021902 = function(arg0, arg1) {
         const ret = String(getObject(arg1));
         const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
         getInt32Memory0()[arg0 / 4 + 1] = len1;
         getInt32Memory0()[arg0 / 4 + 0] = ptr1;
+    };
+    imports.wbg.__wbg_getwithrefkey_5e6d9547403deab8 = function(arg0, arg1) {
+        const ret = getObject(arg0)[getObject(arg1)];
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_set_841ac57cff3d672b = function(arg0, arg1, arg2) {
+        getObject(arg0)[takeObject(arg1)] = takeObject(arg2);
     };
     imports.wbg.__wbg_log_c9486ca5d8e2cbe8 = function(arg0, arg1) {
         let deferred0_0;
@@ -2830,364 +2990,404 @@ function __wbg_get_imports() {
             wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
     }, arguments) };
-    imports.wbg.__wbg_instanceof_Window_9029196b662bc42a = function(arg0) {
+    imports.wbg.__wbg_instanceof_Window_99dc9805eaa2614b = function(arg0) {
         let result;
         try {
             result = getObject(arg0) instanceof Window;
-        } catch {
+        } catch (_) {
             result = false;
         }
         const ret = result;
         return ret;
     };
-    imports.wbg.__wbg_localStorage_dbac11bd189e9fa0 = function() { return handleError(function (arg0) {
+    imports.wbg.__wbg_localStorage_318b1c4f106a46f9 = function() { return handleError(function (arg0) {
         const ret = getObject(arg0).localStorage;
         return isLikeNone(ret) ? 0 : addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_indexedDB_839701fb576f779c = function() { return handleError(function (arg0) {
+    imports.wbg.__wbg_indexedDB_e27b9741b515a87a = function() { return handleError(function (arg0) {
         const ret = getObject(arg0).indexedDB;
         return isLikeNone(ret) ? 0 : addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_instanceof_IdbRequest_3a6ba410e62b59d8 = function(arg0) {
-        let result;
-        try {
-            result = getObject(arg0) instanceof IDBRequest;
-        } catch {
-            result = false;
-        }
-        const ret = result;
-        return ret;
-    };
-    imports.wbg.__wbg_result_edff16ff107d6acb = function() { return handleError(function (arg0) {
-        const ret = getObject(arg0).result;
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_setonsuccess_f518a37d8228a576 = function(arg0, arg1) {
-        getObject(arg0).onsuccess = getObject(arg1);
-    };
-    imports.wbg.__wbg_setonerror_7bf21979c5219792 = function(arg0, arg1) {
-        getObject(arg0).onerror = getObject(arg1);
-    };
-    imports.wbg.__wbg_instanceof_Blob_f2144a7f6c0c18a3 = function(arg0) {
+    imports.wbg.__wbg_instanceof_Blob_2c181202f4fb7894 = function(arg0) {
         let result;
         try {
             result = getObject(arg0) instanceof Blob;
-        } catch {
+        } catch (_) {
             result = false;
         }
         const ret = result;
         return ret;
     };
-    imports.wbg.__wbg_key_1a7b60df5fef1cb0 = function() { return handleError(function (arg0) {
+    imports.wbg.__wbg_key_37c38754953d9548 = function() { return handleError(function (arg0) {
         const ret = getObject(arg0).key;
         return addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_continue_b5a1b6eb1682ad84 = function() { return handleError(function (arg0) {
+    imports.wbg.__wbg_continue_dc63786eb32e68f4 = function() { return handleError(function (arg0) {
         getObject(arg0).continue();
     }, arguments) };
-    imports.wbg.__wbg_getItem_ed8e218e51f1efeb = function() { return handleError(function (arg0, arg1, arg2, arg3) {
-        const ret = getObject(arg1).getItem(getStringFromWasm0(arg2, arg3));
-        var ptr1 = isLikeNone(ret) ? 0 : passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        var len1 = WASM_VECTOR_LEN;
-        getInt32Memory0()[arg0 / 4 + 1] = len1;
-        getInt32Memory0()[arg0 / 4 + 0] = ptr1;
-    }, arguments) };
-    imports.wbg.__wbg_setItem_d002ee486462bfff = function() { return handleError(function (arg0, arg1, arg2, arg3, arg4) {
-        getObject(arg0).setItem(getStringFromWasm0(arg1, arg2), getStringFromWasm0(arg3, arg4));
-    }, arguments) };
-    imports.wbg.__wbg_delete_23c0d8a2a81a97e8 = function() { return handleError(function (arg0, arg1, arg2) {
-        delete getObject(arg0)[getStringFromWasm0(arg1, arg2)];
-    }, arguments) };
-    imports.wbg.__wbg_setoncomplete_97a83c9bfeb56eaf = function(arg0, arg1) {
-        getObject(arg0).oncomplete = getObject(arg1);
+    imports.wbg.__wbg_instanceof_IdbRequest_70847943715c3c55 = function(arg0) {
+        let result;
+        try {
+            result = getObject(arg0) instanceof IDBRequest;
+        } catch (_) {
+            result = false;
+        }
+        const ret = result;
+        return ret;
     };
-    imports.wbg.__wbg_setonerror_b7a755ab0647ce3e = function(arg0, arg1) {
+    imports.wbg.__wbg_result_43945900200dc972 = function() { return handleError(function (arg0) {
+        const ret = getObject(arg0).result;
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_setonsuccess_8c53d1b7e13c41e5 = function(arg0, arg1) {
+        getObject(arg0).onsuccess = getObject(arg1);
+    };
+    imports.wbg.__wbg_setonerror_39dab75ef2d606f0 = function(arg0, arg1) {
         getObject(arg0).onerror = getObject(arg1);
     };
-    imports.wbg.__wbg_objectStore_5a858a654147f96f = function() { return handleError(function (arg0, arg1, arg2) {
+    imports.wbg.__wbg_setoncomplete_9fc44a0f3233b408 = function(arg0, arg1) {
+        getObject(arg0).oncomplete = getObject(arg1);
+    };
+    imports.wbg.__wbg_setonerror_6cfa9ee896eed159 = function(arg0, arg1) {
+        getObject(arg0).onerror = getObject(arg1);
+    };
+    imports.wbg.__wbg_objectStore_fe6c5364a54fc56a = function() { return handleError(function (arg0, arg1, arg2) {
         const ret = getObject(arg0).objectStore(getStringFromWasm0(arg1, arg2));
         return addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_url_dd40dfd6f3dbe3f9 = function(arg0, arg1) {
-        const ret = getObject(arg1).url;
-        const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        getInt32Memory0()[arg0 / 4 + 1] = len1;
-        getInt32Memory0()[arg0 / 4 + 0] = ptr1;
-    };
-    imports.wbg.__wbg_readyState_b25418fd198bf715 = function(arg0) {
-        const ret = getObject(arg0).readyState;
-        return ret;
-    };
-    imports.wbg.__wbg_setonopen_419ca0e52d8f19e8 = function(arg0, arg1) {
-        getObject(arg0).onopen = getObject(arg1);
-    };
-    imports.wbg.__wbg_setonerror_2fa7120354e9ec15 = function(arg0, arg1) {
-        getObject(arg0).onerror = getObject(arg1);
-    };
-    imports.wbg.__wbg_setonclose_4210cf3908b79b31 = function(arg0, arg1) {
-        getObject(arg0).onclose = getObject(arg1);
-    };
-    imports.wbg.__wbg_setonmessage_809f60b68c2a6938 = function(arg0, arg1) {
-        getObject(arg0).onmessage = getObject(arg1);
-    };
-    imports.wbg.__wbg_setbinaryType_096c70c4a9d97499 = function(arg0, arg1) {
-        getObject(arg0).binaryType = takeObject(arg1);
-    };
-    imports.wbg.__wbg_new_b66404b6322c59bf = function() { return handleError(function (arg0, arg1) {
-        const ret = new WebSocket(getStringFromWasm0(arg0, arg1));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_newwithstrsequence_cc8ba8f3168d1e9c = function() { return handleError(function (arg0, arg1, arg2) {
-        const ret = new WebSocket(getStringFromWasm0(arg0, arg1), getObject(arg2));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_close_dfa389d8fddb52fc = function() { return handleError(function (arg0) {
-        getObject(arg0).close();
-    }, arguments) };
-    imports.wbg.__wbg_send_280c8ab5d0df82de = function() { return handleError(function (arg0, arg1, arg2) {
-        getObject(arg0).send(getStringFromWasm0(arg1, arg2));
-    }, arguments) };
-    imports.wbg.__wbg_send_1a008ea2eb3a1951 = function() { return handleError(function (arg0, arg1, arg2) {
-        getObject(arg0).send(getArrayU8FromWasm0(arg1, arg2));
-    }, arguments) };
-    imports.wbg.__wbg_code_e5bc0ed8fd7bc4b8 = function(arg0) {
+    imports.wbg.__wbg_code_31a474afa647a57e = function(arg0) {
         const ret = getObject(arg0).code;
         return ret;
     };
-    imports.wbg.__wbg_length_de272fc97200ec95 = function(arg0) {
+    imports.wbg.__wbg_length_8df427eeded90205 = function(arg0) {
         const ret = getObject(arg0).length;
         return ret;
     };
-    imports.wbg.__wbg_instanceof_IdbCursorWithValue_ce4b87159cd63444 = function(arg0) {
-        let result;
-        try {
-            result = getObject(arg0) instanceof IDBCursorWithValue;
-        } catch {
-            result = false;
-        }
-        const ret = result;
-        return ret;
-    };
-    imports.wbg.__wbg_value_c49deffceeea3d79 = function() { return handleError(function (arg0) {
-        const ret = getObject(arg0).value;
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_instanceof_IdbDatabase_5d2aec935a1835ee = function(arg0) {
-        let result;
-        try {
-            result = getObject(arg0) instanceof IDBDatabase;
-        } catch {
-            result = false;
-        }
-        const ret = result;
-        return ret;
-    };
-    imports.wbg.__wbg_version_a93d938cc062ab3a = function(arg0) {
-        const ret = getObject(arg0).version;
-        return ret;
-    };
-    imports.wbg.__wbg_objectStoreNames_774e47f8818de433 = function(arg0) {
-        const ret = getObject(arg0).objectStoreNames;
+    imports.wbg.__wbg_data_5d6c23170bc379b2 = function(arg0) {
+        const ret = getObject(arg0).data;
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_close_29232080ee4839b2 = function(arg0) {
-        getObject(arg0).close();
-    };
-    imports.wbg.__wbg_createObjectStore_40ad9287f7935c33 = function() { return handleError(function (arg0, arg1, arg2) {
-        const ret = getObject(arg0).createObjectStore(getStringFromWasm0(arg1, arg2));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_transaction_f1f2901f2ef177f6 = function() { return handleError(function (arg0, arg1, arg2) {
-        const ret = getObject(arg0).transaction(getStringFromWasm0(arg1, arg2));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_transaction_64ded2617f47f79a = function() { return handleError(function (arg0, arg1, arg2) {
-        const ret = getObject(arg0).transaction(getObject(arg1), takeObject(arg2));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_wasClean_74cf0c4d617e8bf5 = function(arg0) {
+    imports.wbg.__wbg_wasClean_ef83e1195bf30ede = function(arg0) {
         const ret = getObject(arg0).wasClean;
         return ret;
     };
-    imports.wbg.__wbg_code_858da7147ef5fb52 = function(arg0) {
+    imports.wbg.__wbg_code_398d18e9145a1243 = function(arg0) {
         const ret = getObject(arg0).code;
         return ret;
     };
-    imports.wbg.__wbg_reason_cab9df8d5ef57aa2 = function(arg0, arg1) {
+    imports.wbg.__wbg_reason_9f35a200bfe1c256 = function(arg0, arg1) {
         const ret = getObject(arg1).reason;
         const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
         getInt32Memory0()[arg0 / 4 + 1] = len1;
         getInt32Memory0()[arg0 / 4 + 0] = ptr1;
     };
-    imports.wbg.__wbg_deleteDatabase_c4a7d299bd51151e = function() { return handleError(function (arg0, arg1, arg2) {
-        const ret = getObject(arg0).deleteDatabase(getStringFromWasm0(arg1, arg2));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_open_6a08b03c958d4ad0 = function() { return handleError(function (arg0, arg1, arg2, arg3) {
-        const ret = getObject(arg0).open(getStringFromWasm0(arg1, arg2), arg3 >>> 0);
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_open_11c83d2d4f1b9255 = function() { return handleError(function (arg0, arg1, arg2) {
-        const ret = getObject(arg0).open(getStringFromWasm0(arg1, arg2));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_bound_86f4a7c9818f3dfd = function() { return handleError(function (arg0, arg1, arg2, arg3) {
-        const ret = IDBKeyRange.bound(getObject(arg0), getObject(arg1), arg2 !== 0, arg3 !== 0);
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_lowerBound_9320817660150de6 = function() { return handleError(function (arg0) {
-        const ret = IDBKeyRange.lowerBound(getObject(arg0));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_setonupgradeneeded_5a39a65558c323b2 = function(arg0, arg1) {
-        getObject(arg0).onupgradeneeded = getObject(arg1);
-    };
-    imports.wbg.__wbg_delete_ca1cfc48f1f7981c = function() { return handleError(function (arg0, arg1) {
-        const ret = getObject(arg0).delete(getObject(arg1));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_openCursor_4d6f62b69b34be26 = function() { return handleError(function (arg0) {
-        const ret = getObject(arg0).openCursor();
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_openCursor_555d508ba71b21cc = function() { return handleError(function (arg0, arg1) {
-        const ret = getObject(arg0).openCursor(getObject(arg1));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_put_fb32824d87feec5c = function() { return handleError(function (arg0, arg1, arg2) {
-        const ret = getObject(arg0).put(getObject(arg1), getObject(arg2));
-        return addHeapObject(ret);
-    }, arguments) };
-    imports.wbg.__wbg_type_4197dff653b7d208 = function(arg0, arg1) {
+    imports.wbg.__wbg_type_9a745aff5dd31aae = function(arg0, arg1) {
         const ret = getObject(arg1).type;
         const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
         getInt32Memory0()[arg0 / 4 + 1] = len1;
         getInt32Memory0()[arg0 / 4 + 0] = ptr1;
     };
-    imports.wbg.__wbg_target_f171e89c61e2bccf = function(arg0) {
+    imports.wbg.__wbg_target_791826e938c3e308 = function(arg0) {
         const ret = getObject(arg0).target;
         return isLikeNone(ret) ? 0 : addHeapObject(ret);
     };
-    imports.wbg.__wbg_data_ab99ae4a2e1e8bc9 = function(arg0) {
-        const ret = getObject(arg0).data;
-        return addHeapObject(ret);
-    };
-    imports.wbg.__wbg_get_44be0491f933a435 = function(arg0, arg1) {
-        const ret = getObject(arg0)[arg1 >>> 0];
-        return addHeapObject(ret);
-    };
-    imports.wbg.__wbg_length_fff51ee6522a1a18 = function(arg0) {
-        const ret = getObject(arg0).length;
-        return ret;
-    };
-    imports.wbg.__wbg_new_898a68150f225f2e = function() {
-        const ret = new Array();
-        return addHeapObject(ret);
-    };
-    imports.wbg.__wbindgen_is_function = function(arg0) {
-        const ret = typeof(getObject(arg0)) === 'function';
-        return ret;
-    };
-    imports.wbg.__wbg_newnoargs_581967eacc0e2604 = function(arg0, arg1) {
-        const ret = new Function(getStringFromWasm0(arg0, arg1));
-        return addHeapObject(ret);
-    };
-    imports.wbg.__wbg_next_526fc47e980da008 = function(arg0) {
-        const ret = getObject(arg0).next;
-        return addHeapObject(ret);
-    };
-    imports.wbg.__wbg_next_ddb3312ca1c4e32a = function() { return handleError(function (arg0) {
-        const ret = getObject(arg0).next();
+    imports.wbg.__wbg_delete_a1548c00f44e1608 = function() { return handleError(function (arg0, arg1) {
+        const ret = getObject(arg0).delete(getObject(arg1));
         return addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_done_5c1f01fb660d73b5 = function(arg0) {
-        const ret = getObject(arg0).done;
-        return ret;
-    };
-    imports.wbg.__wbg_value_1695675138684bd5 = function(arg0) {
-        const ret = getObject(arg0).value;
-        return addHeapObject(ret);
-    };
-    imports.wbg.__wbg_iterator_97f0c81209c6c35a = function() {
-        const ret = Symbol.iterator;
-        return addHeapObject(ret);
-    };
-    imports.wbg.__wbg_get_97b561fb56f034b5 = function() { return handleError(function (arg0, arg1) {
-        const ret = Reflect.get(getObject(arg0), getObject(arg1));
+    imports.wbg.__wbg_openCursor_f22aef1cc12ac4f8 = function() { return handleError(function (arg0) {
+        const ret = getObject(arg0).openCursor();
         return addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_call_cb65541d95d71282 = function() { return handleError(function (arg0, arg1) {
-        const ret = getObject(arg0).call(getObject(arg1));
+    imports.wbg.__wbg_openCursor_dfd216338fea9811 = function() { return handleError(function (arg0, arg1) {
+        const ret = getObject(arg0).openCursor(getObject(arg1));
         return addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_new_b51585de1b234aff = function() {
-        const ret = new Object();
-        return addHeapObject(ret);
-    };
-    imports.wbg.__wbg_self_1ff1d729e9aae938 = function() { return handleError(function () {
-        const ret = self.self;
+    imports.wbg.__wbg_put_d0c11cfda402797f = function() { return handleError(function (arg0, arg1, arg2) {
+        const ret = getObject(arg0).put(getObject(arg1), getObject(arg2));
         return addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_window_5f4faef6c12b79ec = function() { return handleError(function () {
-        const ret = window.window;
-        return addHeapObject(ret);
+    imports.wbg.__wbg_getItem_f7e7a061bbdabefe = function() { return handleError(function (arg0, arg1, arg2, arg3) {
+        const ret = getObject(arg1).getItem(getStringFromWasm0(arg2, arg3));
+        var ptr1 = isLikeNone(ret) ? 0 : passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        var len1 = WASM_VECTOR_LEN;
+        getInt32Memory0()[arg0 / 4 + 1] = len1;
+        getInt32Memory0()[arg0 / 4 + 0] = ptr1;
     }, arguments) };
-    imports.wbg.__wbg_globalThis_1d39714405582d3c = function() { return handleError(function () {
-        const ret = globalThis.globalThis;
-        return addHeapObject(ret);
+    imports.wbg.__wbg_setItem_2b72ddf192083111 = function() { return handleError(function (arg0, arg1, arg2, arg3, arg4) {
+        getObject(arg0).setItem(getStringFromWasm0(arg1, arg2), getStringFromWasm0(arg3, arg4));
     }, arguments) };
-    imports.wbg.__wbg_global_651f05c6a0944d1c = function() { return handleError(function () {
-        const ret = global.global;
-        return addHeapObject(ret);
+    imports.wbg.__wbg_delete_0fda29538c87fd1e = function() { return handleError(function (arg0, arg1, arg2) {
+        delete getObject(arg0)[getStringFromWasm0(arg1, arg2)];
     }, arguments) };
-    imports.wbg.__wbg_set_502d29070ea18557 = function(arg0, arg1, arg2) {
-        getObject(arg0)[arg1 >>> 0] = takeObject(arg2);
-    };
-    imports.wbg.__wbg_isArray_4c24b343cb13cfb1 = function(arg0) {
-        const ret = Array.isArray(getObject(arg0));
-        return ret;
-    };
-    imports.wbg.__wbg_push_ca1c26067ef907ac = function(arg0, arg1) {
-        const ret = getObject(arg0).push(getObject(arg1));
-        return ret;
-    };
-    imports.wbg.__wbg_instanceof_ArrayBuffer_39ac22089b74fddb = function(arg0) {
+    imports.wbg.__wbg_instanceof_IdbCursorWithValue_98ee83d469cb6da3 = function(arg0) {
         let result;
         try {
-            result = getObject(arg0) instanceof ArrayBuffer;
-        } catch {
+            result = getObject(arg0) instanceof IDBCursorWithValue;
+        } catch (_) {
             result = false;
         }
         const ret = result;
         return ret;
     };
-    imports.wbg.__wbg_call_01734de55d61e11d = function() { return handleError(function (arg0, arg1, arg2) {
+    imports.wbg.__wbg_value_2423cc2503742f59 = function() { return handleError(function (arg0) {
+        const ret = getObject(arg0).value;
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_bound_cb668231911042f6 = function() { return handleError(function (arg0, arg1, arg2, arg3) {
+        const ret = IDBKeyRange.bound(getObject(arg0), getObject(arg1), arg2 !== 0, arg3 !== 0);
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_lowerBound_897854973c6e9d8b = function() { return handleError(function (arg0) {
+        const ret = IDBKeyRange.lowerBound(getObject(arg0));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_instanceof_IdbDatabase_3b0951221fb5a7e3 = function(arg0) {
+        let result;
+        try {
+            result = getObject(arg0) instanceof IDBDatabase;
+        } catch (_) {
+            result = false;
+        }
+        const ret = result;
+        return ret;
+    };
+    imports.wbg.__wbg_version_31bd761ba52fc6d8 = function(arg0) {
+        const ret = getObject(arg0).version;
+        return ret;
+    };
+    imports.wbg.__wbg_objectStoreNames_39d5d8ff165673c0 = function(arg0) {
+        const ret = getObject(arg0).objectStoreNames;
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_close_acce9432a5e50b56 = function(arg0) {
+        getObject(arg0).close();
+    };
+    imports.wbg.__wbg_createObjectStore_7f9382fdef1c4b65 = function() { return handleError(function (arg0, arg1, arg2) {
+        const ret = getObject(arg0).createObjectStore(getStringFromWasm0(arg1, arg2));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_transaction_8f10f314b9a742a8 = function() { return handleError(function (arg0, arg1, arg2) {
+        const ret = getObject(arg0).transaction(getStringFromWasm0(arg1, arg2));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_transaction_f3434456de85f902 = function() { return handleError(function (arg0, arg1, arg2) {
+        const ret = getObject(arg0).transaction(getObject(arg1), takeObject(arg2));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_deleteDatabase_4d9345751592d548 = function() { return handleError(function (arg0, arg1, arg2) {
+        const ret = getObject(arg0).deleteDatabase(getStringFromWasm0(arg1, arg2));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_open_67f43f98b0470c36 = function() { return handleError(function (arg0, arg1, arg2, arg3) {
+        const ret = getObject(arg0).open(getStringFromWasm0(arg1, arg2), arg3 >>> 0);
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_open_fdc86a2e78792175 = function() { return handleError(function (arg0, arg1, arg2) {
+        const ret = getObject(arg0).open(getStringFromWasm0(arg1, arg2));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_setonupgradeneeded_ebb6b49da07ef076 = function(arg0, arg1) {
+        getObject(arg0).onupgradeneeded = getObject(arg1);
+    };
+    imports.wbg.__wbg_url_2e2cb6de3f6c83d1 = function(arg0, arg1) {
+        const ret = getObject(arg1).url;
+        const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        getInt32Memory0()[arg0 / 4 + 1] = len1;
+        getInt32Memory0()[arg0 / 4 + 0] = ptr1;
+    };
+    imports.wbg.__wbg_readyState_f57ac8451584c7a2 = function(arg0) {
+        const ret = getObject(arg0).readyState;
+        return ret;
+    };
+    imports.wbg.__wbg_setonopen_04738360055ee4a5 = function(arg0, arg1) {
+        getObject(arg0).onopen = getObject(arg1);
+    };
+    imports.wbg.__wbg_setonerror_7434a4dce811f083 = function(arg0, arg1) {
+        getObject(arg0).onerror = getObject(arg1);
+    };
+    imports.wbg.__wbg_setonclose_dabb00f27f00be8f = function(arg0, arg1) {
+        getObject(arg0).onclose = getObject(arg1);
+    };
+    imports.wbg.__wbg_setonmessage_4acb1c5c244f296d = function(arg0, arg1) {
+        getObject(arg0).onmessage = getObject(arg1);
+    };
+    imports.wbg.__wbg_setbinaryType_0d9ce182e4788f87 = function(arg0, arg1) {
+        getObject(arg0).binaryType = takeObject(arg1);
+    };
+    imports.wbg.__wbg_new_bfaf72641458d8ec = function() { return handleError(function (arg0, arg1) {
+        const ret = new WebSocket(getStringFromWasm0(arg0, arg1));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_newwithstrsequence_d6e5cea45952dbf2 = function() { return handleError(function (arg0, arg1, arg2) {
+        const ret = new WebSocket(getStringFromWasm0(arg0, arg1), getObject(arg2));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_close_fcf8af3a8d758756 = function() { return handleError(function (arg0) {
+        getObject(arg0).close();
+    }, arguments) };
+    imports.wbg.__wbg_send_e35e2e3f8aa72e8f = function() { return handleError(function (arg0, arg1, arg2) {
+        getObject(arg0).send(getStringFromWasm0(arg1, arg2));
+    }, arguments) };
+    imports.wbg.__wbg_send_069a6e5ee1ec8535 = function() { return handleError(function (arg0, arg1, arg2) {
+        getObject(arg0).send(getArrayU8FromWasm0(arg1, arg2));
+    }, arguments) };
+    imports.wbg.__wbg_get_c43534c00f382c8a = function(arg0, arg1) {
+        const ret = getObject(arg0)[arg1 >>> 0];
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_length_d99b680fd68bf71b = function(arg0) {
+        const ret = getObject(arg0).length;
+        return ret;
+    };
+    imports.wbg.__wbg_new_34c624469fb1d4fd = function() {
+        const ret = new Array();
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_newnoargs_5859b6d41c6fe9f7 = function(arg0, arg1) {
+        const ret = new Function(getStringFromWasm0(arg0, arg1));
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_next_1938cf110c9491d4 = function(arg0) {
+        const ret = getObject(arg0).next;
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_next_267398d0e0761bf9 = function() { return handleError(function (arg0) {
+        const ret = getObject(arg0).next();
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_done_506b44765ba84b9c = function(arg0) {
+        const ret = getObject(arg0).done;
+        return ret;
+    };
+    imports.wbg.__wbg_value_31485d8770eb06ab = function(arg0) {
+        const ret = getObject(arg0).value;
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_iterator_364187e1ee96b750 = function() {
+        const ret = Symbol.iterator;
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_get_5027b32da70f39b1 = function() { return handleError(function (arg0, arg1) {
+        const ret = Reflect.get(getObject(arg0), getObject(arg1));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_call_a79f1973a4f07d5e = function() { return handleError(function (arg0, arg1) {
+        const ret = getObject(arg0).call(getObject(arg1));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_new_87d841e70661f6e9 = function() {
+        const ret = new Object();
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_self_086b5302bcafb962 = function() { return handleError(function () {
+        const ret = self.self;
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_window_132fa5d7546f1de5 = function() { return handleError(function () {
+        const ret = window.window;
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_globalThis_e5f801a37ad7d07b = function() { return handleError(function () {
+        const ret = globalThis.globalThis;
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_global_f9a61fce4af6b7c1 = function() { return handleError(function () {
+        const ret = global.global;
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_eval_6c93b88a4b3be0eb = function() { return handleError(function (arg0, arg1) {
+        const ret = eval(getStringFromWasm0(arg0, arg1));
+        return addHeapObject(ret);
+    }, arguments) };
+    imports.wbg.__wbg_set_379b27f1d5f1bf9c = function(arg0, arg1, arg2) {
+        getObject(arg0)[arg1 >>> 0] = takeObject(arg2);
+    };
+    imports.wbg.__wbg_from_a663e01d8dab8e44 = function(arg0) {
+        const ret = Array.from(getObject(arg0));
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_isArray_fbd24d447869b527 = function(arg0) {
+        const ret = Array.isArray(getObject(arg0));
+        return ret;
+    };
+    imports.wbg.__wbg_push_906164999551d793 = function(arg0, arg1) {
+        const ret = getObject(arg0).push(getObject(arg1));
+        return ret;
+    };
+    imports.wbg.__wbg_instanceof_ArrayBuffer_f4521cec1b99ee35 = function(arg0) {
+        let result;
+        try {
+            result = getObject(arg0) instanceof ArrayBuffer;
+        } catch (_) {
+            result = false;
+        }
+        const ret = result;
+        return ret;
+    };
+    imports.wbg.__wbg_call_f6a2bc58c19c53c6 = function() { return handleError(function (arg0, arg1, arg2) {
         const ret = getObject(arg0).call(getObject(arg1), getObject(arg2));
         return addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_isSafeInteger_bb8e18dd21c97288 = function(arg0) {
+    imports.wbg.__wbg_isSafeInteger_d8c89788832a17bf = function(arg0) {
         const ret = Number.isSafeInteger(getObject(arg0));
         return ret;
     };
-    imports.wbg.__wbg_now_9c5990bda04c7e53 = function() {
+    imports.wbg.__wbg_getUTCDate_f27c491d83c06720 = function(arg0) {
+        const ret = getObject(arg0).getUTCDate();
+        return ret;
+    };
+    imports.wbg.__wbg_getUTCFullYear_12620f9dec4cf6a4 = function(arg0) {
+        const ret = getObject(arg0).getUTCFullYear();
+        return ret;
+    };
+    imports.wbg.__wbg_getUTCHours_3f99b084675719cc = function(arg0) {
+        const ret = getObject(arg0).getUTCHours();
+        return ret;
+    };
+    imports.wbg.__wbg_getUTCMilliseconds_8b903b37ebb0b72b = function(arg0) {
+        const ret = getObject(arg0).getUTCMilliseconds();
+        return ret;
+    };
+    imports.wbg.__wbg_getUTCMinutes_5d7b4515f40d9993 = function(arg0) {
+        const ret = getObject(arg0).getUTCMinutes();
+        return ret;
+    };
+    imports.wbg.__wbg_getUTCMonth_39bb65afff9f0d68 = function(arg0) {
+        const ret = getObject(arg0).getUTCMonth();
+        return ret;
+    };
+    imports.wbg.__wbg_getUTCSeconds_3229f14b4e085882 = function(arg0) {
+        const ret = getObject(arg0).getUTCSeconds();
+        return ret;
+    };
+    imports.wbg.__wbg_new0_c0e40662db0749ee = function() {
+        const ret = new Date();
+        return addHeapObject(ret);
+    };
+    imports.wbg.__wbg_now_86f7ca537c8b86d5 = function() {
         const ret = Date.now();
         return ret;
     };
-    imports.wbg.__wbg_entries_e51f29c7bba0c054 = function(arg0) {
+    imports.wbg.__wbg_setTime_7a666a818b1e5cf6 = function(arg0, arg1) {
+        const ret = getObject(arg0).setTime(arg1);
+        return ret;
+    };
+    imports.wbg.__wbg_entries_7a47f5716366056b = function(arg0) {
         const ret = Object.entries(getObject(arg0));
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_new_43f1b47c28813cbd = function(arg0, arg1) {
+    imports.wbg.__wbg_new_1d93771b84541aa5 = function(arg0, arg1) {
         try {
             var state0 = {a: arg0, b: arg1};
             var cb0 = (arg0, arg1) => {
                 const a = state0.a;
                 state0.a = 0;
                 try {
-                    return __wbg_adapter_396(a, state0.b, arg0, arg1);
+                    return __wbg_adapter_440(a, state0.b, arg0, arg1);
                 } finally {
                     state0.a = a;
                 }
@@ -3198,56 +3398,56 @@ function __wbg_get_imports() {
             state0.a = state0.b = 0;
         }
     };
-    imports.wbg.__wbg_resolve_53698b95aaf7fcf8 = function(arg0) {
+    imports.wbg.__wbg_resolve_97ecd55ee839391b = function(arg0) {
         const ret = Promise.resolve(getObject(arg0));
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_then_f7e06ee3c11698eb = function(arg0, arg1) {
+    imports.wbg.__wbg_then_7aeb7c5f1536640f = function(arg0, arg1) {
         const ret = getObject(arg0).then(getObject(arg1));
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_buffer_085ec1f694018c4f = function(arg0) {
+    imports.wbg.__wbg_buffer_5d1b598a01b41a42 = function(arg0) {
         const ret = getObject(arg0).buffer;
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_newwithbyteoffsetandlength_6da8e527659b86aa = function(arg0, arg1, arg2) {
+    imports.wbg.__wbg_newwithbyteoffsetandlength_d695c7957788f922 = function(arg0, arg1, arg2) {
         const ret = new Uint8Array(getObject(arg0), arg1 >>> 0, arg2 >>> 0);
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_new_8125e318e6245eed = function(arg0) {
+    imports.wbg.__wbg_new_ace717933ad7117f = function(arg0) {
         const ret = new Uint8Array(getObject(arg0));
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_set_5cf90238115182c3 = function(arg0, arg1, arg2) {
+    imports.wbg.__wbg_set_74906aa30864df5a = function(arg0, arg1, arg2) {
         getObject(arg0).set(getObject(arg1), arg2 >>> 0);
     };
-    imports.wbg.__wbg_length_72e2208bbc0efc61 = function(arg0) {
+    imports.wbg.__wbg_length_f0764416ba5bb237 = function(arg0) {
         const ret = getObject(arg0).length;
         return ret;
     };
-    imports.wbg.__wbg_instanceof_Uint8Array_d8d9cb2b8e8ac1d4 = function(arg0) {
+    imports.wbg.__wbg_instanceof_Uint8Array_4f5cffed7df34b2f = function(arg0) {
         let result;
         try {
             result = getObject(arg0) instanceof Uint8Array;
-        } catch {
+        } catch (_) {
             result = false;
         }
         const ret = result;
         return ret;
     };
-    imports.wbg.__wbg_newwithlength_e5d69174d6984cd7 = function(arg0) {
+    imports.wbg.__wbg_newwithlength_728575f3bba9959b = function(arg0) {
         const ret = new Uint8Array(arg0 >>> 0);
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_subarray_13db269f57aa838d = function(arg0, arg1, arg2) {
+    imports.wbg.__wbg_subarray_7f7a652672800851 = function(arg0, arg1, arg2) {
         const ret = getObject(arg0).subarray(arg1 >>> 0, arg2 >>> 0);
         return addHeapObject(ret);
     };
-    imports.wbg.__wbg_parse_670c19d4e984792e = function() { return handleError(function (arg0, arg1) {
+    imports.wbg.__wbg_parse_06816e879d29d4df = function() { return handleError(function (arg0, arg1) {
         const ret = JSON.parse(getStringFromWasm0(arg0, arg1));
         return addHeapObject(ret);
     }, arguments) };
-    imports.wbg.__wbg_has_c5fcd020291e56b8 = function() { return handleError(function (arg0, arg1) {
+    imports.wbg.__wbg_has_a2919659b7b645b3 = function() { return handleError(function (arg0, arg1) {
         const ret = Reflect.has(getObject(arg0), getObject(arg1));
         return ret;
     }, arguments) };
@@ -3271,28 +3471,28 @@ function __wbg_get_imports() {
         const ret = wasm.memory;
         return addHeapObject(ret);
     };
-    imports.wbg.__wbindgen_closure_wrapper6622 = function(arg0, arg1, arg2) {
-        const ret = makeMutClosure(arg0, arg1, 1581, __wbg_adapter_50);
+    imports.wbg.__wbindgen_closure_wrapper8392 = function(arg0, arg1, arg2) {
+        const ret = makeMutClosure(arg0, arg1, 1686, __wbg_adapter_50);
         return addHeapObject(ret);
     };
-    imports.wbg.__wbindgen_closure_wrapper11282 = function(arg0, arg1, arg2) {
-        const ret = makeMutClosure(arg0, arg1, 1928, __wbg_adapter_53);
+    imports.wbg.__wbindgen_closure_wrapper11388 = function(arg0, arg1, arg2) {
+        const ret = makeMutClosure(arg0, arg1, 2149, __wbg_adapter_53);
         return addHeapObject(ret);
     };
-    imports.wbg.__wbindgen_closure_wrapper11353 = function(arg0, arg1, arg2) {
-        const ret = makeMutClosure(arg0, arg1, 1940, __wbg_adapter_56);
+    imports.wbg.__wbindgen_closure_wrapper11533 = function(arg0, arg1, arg2) {
+        const ret = makeMutClosure(arg0, arg1, 2190, __wbg_adapter_56);
         return addHeapObject(ret);
     };
-    imports.wbg.__wbindgen_closure_wrapper11354 = function(arg0, arg1, arg2) {
-        const ret = makeMutClosure(arg0, arg1, 1940, __wbg_adapter_59);
+    imports.wbg.__wbindgen_closure_wrapper11534 = function(arg0, arg1, arg2) {
+        const ret = makeMutClosure(arg0, arg1, 2190, __wbg_adapter_59);
         return addHeapObject(ret);
     };
-    imports.wbg.__wbindgen_closure_wrapper11876 = function(arg0, arg1, arg2) {
-        const ret = makeMutClosure(arg0, arg1, 2038, __wbg_adapter_62);
+    imports.wbg.__wbindgen_closure_wrapper11967 = function(arg0, arg1, arg2) {
+        const ret = makeMutClosure(arg0, arg1, 2265, __wbg_adapter_62);
         return addHeapObject(ret);
     };
-    imports.wbg.__wbindgen_closure_wrapper11996 = function(arg0, arg1, arg2) {
-        const ret = makeMutClosure(arg0, arg1, 2075, __wbg_adapter_65);
+    imports.wbg.__wbindgen_closure_wrapper12031 = function(arg0, arg1, arg2) {
+        const ret = makeMutClosure(arg0, arg1, 2285, __wbg_adapter_65);
         return addHeapObject(ret);
     };
 
