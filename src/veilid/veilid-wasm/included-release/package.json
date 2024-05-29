@@ -3,12 +3,13 @@
   "collaborators": [
     "Veilid Team <contact@veilid.com>"
   ],
-  "version": "0.2.5",
+  "version": "0.3.2",
   "license": "MPL-2.0",
   "files": [
     "veilid_wasm_bg.wasm",
     "veilid_wasm.js",
-    "veilid_wasm.d.ts"
+    "veilid_wasm.d.ts",
+    "LICENSE.md"
   ],
   "module": "veilid_wasm.js",
   "types": "veilid_wasm.d.ts",

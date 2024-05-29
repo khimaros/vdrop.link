@@ -13,6 +13,11 @@ export function initialize_veilid_core(platform_config: string): void;
 */
 export function change_log_level(layer: string, log_level: string): void;
 /**
+* @param {string} layer
+* @param {string} log_ignore
+*/
+export function change_log_ignore(layer: string, log_ignore: string): void;
+/**
 * @param {Function} update_callback_js
 * @param {string} json_config
 * @returns {Promise<any>}
@@ -118,9 +123,10 @@ export function routing_context_get_dht_value(id: number, key: string, subkey: n
 * @param {string} key
 * @param {number} subkey
 * @param {string} data
+* @param {string | undefined} [writer]
 * @returns {Promise<any>}
 */
-export function routing_context_set_dht_value(id: number, key: string, subkey: number, data: string): Promise<any>;
+export function routing_context_set_dht_value(id: number, key: string, subkey: number, data: string, writer?: string): Promise<any>;
 /**
 * @param {number} id
 * @param {string} key
@@ -137,6 +143,14 @@ export function routing_context_watch_dht_values(id: number, key: string, subkey
 * @returns {Promise<any>}
 */
 export function routing_context_cancel_dht_watch(id: number, key: string, subkeys: string): Promise<any>;
+/**
+* @param {number} id
+* @param {string} key
+* @param {string} subkeys
+* @param {string} scope
+* @returns {Promise<any>}
+*/
+export function routing_context_inspect_dht_record(id: number, key: string, subkeys: string, scope: string): Promise<any>;
 /**
 * @returns {Promise<any>}
 */
@@ -289,6 +303,14 @@ export function crypto_cached_dh(kind: number, key: string, secret: string): Pro
 export function crypto_compute_dh(kind: number, key: string, secret: string): Promise<any>;
 /**
 * @param {number} kind
+* @param {string} key
+* @param {string} secret
+* @param {string} domain
+* @returns {Promise<any>}
+*/
+export function crypto_generate_shared_secret(kind: number, key: string, secret: string, domain: string): Promise<any>;
+/**
+* @param {number} kind
 * @param {number} len
 * @returns {Promise<any>}
 */
@@ -425,29 +447,22 @@ export function veilid_version_string(): string;
 * @returns {any}
 */
 export function veilid_version(): any;
-
-export type UpdateVeilidFunction = (event: VeilidUpdate) => void;
-
-// Type overrides for structs that always get serialized by serde.
-export type CryptoKey = string;
-export type Nonce = string;
-export type Signature = string;
-export type KeyPair = `${PublicKey}:${SecretKey}`;
-export type FourCC = "NONE" | "VLD0" | string;
-export type CryptoTyped<TCryptoKey extends string> = `${FourCC}:${TCryptoKey}`;
-export type CryptoTypedGroup<TCryptoKey extends string> = Array<CryptoTyped<TCryptoKey>>;
-
-
+/**
+* @returns {string}
+*/
+export function default_veilid_config(): string;
 export interface VeilidWASMConfigLoggingPerformance {
     enabled: boolean;
     level: VeilidConfigLogLevel;
     logs_in_timings: boolean;
     logs_in_console: boolean;
+    ignore_log_targets: string[];
 }
 
 export interface VeilidWASMConfigLoggingAPI {
     enabled: boolean;
     level: VeilidConfigLogLevel;
+    ignore_log_targets: string[];
 }
 
 export interface VeilidWASMConfigLogging {
@@ -470,57 +485,23 @@ export interface VeilidVersion {
     patch: number;
 }
 
-export interface Nonce {
-    bytes: number[];
+
+export type UpdateVeilidFunction = (event: VeilidUpdate) => void;
+
+// Type overrides for structs that always get serialized by serde.
+export type CryptoKey = string;
+export type Nonce = string;
+export type Signature = string;
+export type KeyPair = `${PublicKey}:${SecretKey}`;
+export type FourCC = "NONE" | "VLD0" | string;
+export type CryptoTyped<TCryptoKey extends string> = `${FourCC}:${TCryptoKey}`;
+export type CryptoTypedGroup<TCryptoKey extends string> = Array<CryptoTyped<TCryptoKey>>;
+
+
+export interface KeyPair {
+    key: PublicKey;
+    secret: SecretKey;
 }
-
-export interface Signature {
-    bytes: number[];
-}
-
-export type CryptoKeyDistance = CryptoKey;
-
-export type RouteId = CryptoKey;
-
-export type SharedSecret = CryptoKey;
-
-export type HashDigest = CryptoKey;
-
-export type SecretKey = CryptoKey;
-
-export type PublicKey = CryptoKey;
-
-export interface CryptoKey {
-    bytes: number[];
-}
-
-export interface ValueData {
-    seq: ValueSeqNum;
-    data: Uint8Array;
-    writer: PublicKey;
-}
-
-export type DHTSchema = ({ kind: "DFLT" } & DHTSchemaDFLT) | ({ kind: "SMPL" } & DHTSchemaSMPL);
-
-export interface DHTSchemaSMPL {
-    o_cnt: number;
-    members: DHTSchemaSMPLMember[];
-}
-
-export interface DHTSchemaSMPLMember {
-    m_key: PublicKey;
-    m_cnt: number;
-}
-
-export interface DHTSchemaDFLT {
-    o_cnt: number;
-}
-
-export type VeilidAPIError = { kind: "NotInitialized" } | { kind: "AlreadyInitialized" } | { kind: "Timeout" } | { kind: "TryAgain"; message: string } | { kind: "Shutdown" } | { kind: "InvalidTarget"; message: string } | { kind: "NoConnection"; message: string } | { kind: "KeyNotFound"; key: TypedKey } | { kind: "Internal"; message: string } | { kind: "Unimplemented"; message: string } | { kind: "ParseError"; message: string; value: string } | { kind: "InvalidArgument"; context: string; argument: string; value: string } | { kind: "MissingArgument"; context: string; argument: string } | { kind: "Generic"; message: string };
-
-export type ValueSeqNum = number;
-
-export type ValueSubkey = number;
 
 export interface VeilidConfigInner {
     program_name: string;
@@ -699,6 +680,92 @@ export interface VeilidConfigHTTPS {
     url?: string;
 }
 
+export interface ValueData {
+    seq: ValueSeqNum;
+    data: Uint8Array;
+    writer: PublicKey;
+}
+
+export interface DHTSchemaSMPL {
+    o_cnt: number;
+    members: DHTSchemaSMPLMember[];
+}
+
+export interface DHTSchemaSMPLMember {
+    m_key: PublicKey;
+    m_cnt: number;
+}
+
+export interface DHTSchemaDFLT {
+    o_cnt: number;
+}
+
+export interface VeilidAppCall {
+    sender?: TypedKey;
+    route_id?: string;
+    message: Uint8Array;
+    call_id: OperationId;
+}
+
+export interface VeilidAppMessage {
+    sender?: string;
+    route_id?: string;
+    message: Uint8Array;
+}
+
+export interface PeerStats {
+    time_added: Timestamp;
+    rpc_stats: RPCStats;
+    latency: LatencyStats | undefined;
+    transfer: TransferStatsDownUp;
+}
+
+export interface RPCStats {
+    messages_sent: number;
+    messages_rcvd: number;
+    questions_in_flight: number;
+    last_question_ts: Timestamp | undefined;
+    last_seen_ts: Timestamp | undefined;
+    first_consecutive_seen_ts: Timestamp | undefined;
+    recent_lost_answers: number;
+    failed_to_send: number;
+}
+
+export interface TransferStatsDownUp {
+    down: TransferStats;
+    up: TransferStats;
+}
+
+export interface TransferStats {
+    total: ByteCount;
+    maximum: ByteCount;
+    average: ByteCount;
+    minimum: ByteCount;
+}
+
+export interface LatencyStats {
+    fastest: TimestampDuration;
+    average: TimestampDuration;
+    slowest: TimestampDuration;
+}
+
+export interface DHTRecordDescriptor {
+    key: TypedKey;
+    owner: PublicKey;
+    owner_secret?: SecretKey;
+    schema: DHTSchema;
+}
+
+export type ByteCount = AlignedU64;
+
+export type OperationId = AlignedU64;
+
+export type TimestampDuration = AlignedU64;
+
+export type Timestamp = AlignedU64;
+
+export type AlignedU64 = string;
+
 export interface VeilidState {
     attachment: VeilidStateAttachment;
     network: VeilidStateNetwork;
@@ -711,7 +778,7 @@ export interface VeilidValueChange {
     key: TypedKey;
     subkeys: ValueSubkeyRangeSet;
     count: number;
-    value: ValueData;
+    value: ValueData | undefined;
 }
 
 export interface VeilidStateConfig {
@@ -755,58 +822,6 @@ declare namespace AttachmentState {
 
 export type AttachmentState = "Detached" | "Attaching" | "AttachedWeak" | "AttachedGood" | "AttachedStrong" | "FullyAttached" | "OverAttached" | "Detaching";
 
-export interface VeilidLog {
-    log_level: VeilidLogLevel;
-    message: string;
-    backtrace?: string;
-}
-
-declare namespace VeilidLogLevel {
-    export type Error = "Error";
-    export type Warn = "Warn";
-    export type Info = "Info";
-    export type Debug = "Debug";
-    export type Trace = "Trace";
-}
-
-export type VeilidLogLevel = "Error" | "Warn" | "Info" | "Debug" | "Trace";
-
-export interface PeerStats {
-    time_added: Timestamp;
-    rpc_stats: RPCStats;
-    latency: LatencyStats | undefined;
-    transfer: TransferStatsDownUp;
-}
-
-export interface RPCStats {
-    messages_sent: number;
-    messages_rcvd: number;
-    questions_in_flight: number;
-    last_question_ts: Timestamp | undefined;
-    last_seen_ts: Timestamp | undefined;
-    first_consecutive_seen_ts: Timestamp | undefined;
-    recent_lost_answers: number;
-    failed_to_send: number;
-}
-
-export interface TransferStatsDownUp {
-    down: TransferStats;
-    up: TransferStats;
-}
-
-export interface TransferStats {
-    total: ByteCount;
-    maximum: ByteCount;
-    average: ByteCount;
-    minimum: ByteCount;
-}
-
-export interface LatencyStats {
-    fastest: TimestampDuration;
-    average: TimestampDuration;
-    slowest: TimestampDuration;
-}
-
 export interface SafetySpec {
     preferred_route?: string;
     hop_count: number;
@@ -838,38 +853,42 @@ declare namespace Sequencing {
 
 export type Sequencing = "NoPreference" | "PreferOrdered" | "EnsureOrdered";
 
-export interface DHTRecordDescriptor {
-    key: TypedKey;
-    owner: PublicKey;
-    owner_secret?: SecretKey;
-    schema: DHTSchema;
+export type DHTSchema = ({ kind: "DFLT" } & DHTSchemaDFLT) | ({ kind: "SMPL" } & DHTSchemaSMPL);
+
+declare namespace DHTReportScope {
+    export type Local = "Local";
+    export type SyncGet = "SyncGet";
+    export type SyncSet = "SyncSet";
+    export type UpdateGet = "UpdateGet";
+    export type UpdateSet = "UpdateSet";
 }
 
-export interface VeilidAppCall {
-    sender?: TypedKey;
-    message: Uint8Array;
-    call_id: OperationId;
+export type DHTReportScope = "Local" | "SyncGet" | "SyncSet" | "UpdateGet" | "UpdateSet";
+
+export interface DHTRecordReport {
+    subkeys: ValueSubkeyRangeSet;
+    offline_subkeys: ValueSubkeyRangeSet;
+    local_seqs: ValueSeqNum[];
+    network_seqs: ValueSeqNum[];
 }
 
-export interface VeilidAppMessage {
-    sender?: string;
-    message: Uint8Array;
+export type VeilidAPIError = { kind: "NotInitialized" } | { kind: "AlreadyInitialized" } | { kind: "Timeout" } | { kind: "TryAgain"; message: string } | { kind: "Shutdown" } | { kind: "InvalidTarget"; message: string } | { kind: "NoConnection"; message: string } | { kind: "KeyNotFound"; key: TypedKey } | { kind: "Internal"; message: string } | { kind: "Unimplemented"; message: string } | { kind: "ParseError"; message: string; value: string } | { kind: "InvalidArgument"; context: string; argument: string; value: string } | { kind: "MissingArgument"; context: string; argument: string } | { kind: "Generic"; message: string };
+
+export interface VeilidLog {
+    log_level: VeilidLogLevel;
+    message: string;
+    backtrace?: string;
 }
 
-export interface KeyPair {
-    key: PublicKey;
-    secret: SecretKey;
+declare namespace VeilidLogLevel {
+    export type Error = "Error";
+    export type Warn = "Warn";
+    export type Info = "Info";
+    export type Debug = "Debug";
+    export type Trace = "Trace";
 }
 
-export type ByteCount = AlignedU64;
-
-export type OperationId = AlignedU64;
-
-export type TimestampDuration = AlignedU64;
-
-export type Timestamp = AlignedU64;
-
-export type AlignedU64 = string;
+export type VeilidLogLevel = "Error" | "Warn" | "Info" | "Debug" | "Trace";
 
 export type TypedSharedSecretGroup = CryptoTypedGroup<SharedSecret>;
 
@@ -892,6 +911,36 @@ export type TypedSecret = CryptoTyped<SecretKey>;
 export type TypedKey = CryptoTyped<PublicKey>;
 
 export type CryptoKind = FourCC;
+
+export type ValueSubkeyRangeSet = RangeSetBlaze<ValueSubkey>;
+
+export type ValueSeqNum = number;
+
+export type ValueSubkey = number;
+
+export interface Nonce {
+    bytes: number[];
+}
+
+export interface Signature {
+    bytes: number[];
+}
+
+export type CryptoKeyDistance = CryptoKey;
+
+export type RouteId = CryptoKey;
+
+export type SharedSecret = CryptoKey;
+
+export type HashDigest = CryptoKey;
+
+export type SecretKey = CryptoKey;
+
+export type PublicKey = CryptoKey;
+
+export interface CryptoKey {
+    bytes: number[];
+}
 
 /**
 */
@@ -1052,22 +1101,111 @@ export class VeilidRoutingContext {
 * Returns `undefined` if the value subkey has not yet been set.
 * Returns a Uint8Array of `data` if the value subkey has valid data.
 * @param {string} key
-* @param {number} subKey
+* @param {number} subkey
 * @param {boolean} forceRefresh
 * @returns {Promise<ValueData | undefined>}
 */
-  getDhtValue(key: string, subKey: number, forceRefresh: boolean): Promise<ValueData | undefined>;
+  getDhtValue(key: string, subkey: number, forceRefresh: boolean): Promise<ValueData | undefined>;
 /**
 * Pushes a changed subkey value to the network
 *
 * Returns `undefined` if the value was successfully put.
 * Returns a Uint8Array of `data` if the value put was older than the one available on the network.
 * @param {string} key
-* @param {number} subKey
+* @param {number} subkey
 * @param {Uint8Array} data
+* @param {string | undefined} [writer]
 * @returns {Promise<ValueData | undefined>}
 */
-  setDhtValue(key: string, subKey: number, data: Uint8Array): Promise<ValueData | undefined>;
+  setDhtValue(key: string, subkey: number, data: Uint8Array, writer?: string): Promise<ValueData | undefined>;
+/**
+* Add or update a watch to a DHT value that informs the user via an VeilidUpdate::ValueChange callback when the record has subkeys change.
+* One remote node will be selected to perform the watch and it will offer an expiration time based on a suggestion, and make an attempt to
+* continue to report changes via the callback. Nodes that agree to doing watches will be put on our 'ping' list to ensure they are still around
+* otherwise the watch will be cancelled and will have to be re-watched.
+*
+* There is only one watch permitted per record. If a change to a watch is desired, the previous one will be overwritten.
+* * `key` is the record key to watch. it must first be opened for reading or writing.
+* * `subkeys` is the the range of subkeys to watch. The range must not exceed 512 discrete non-overlapping or adjacent subranges. If no range is specified, this is equivalent to watching the entire range of subkeys.
+* * `expiration` is the desired timestamp of when to automatically terminate the watch, in microseconds. If this value is less than `network.rpc.timeout_ms` milliseconds in the future, this function will return an error immediately.
+* * `count` is the number of times the watch will be sent, maximum. A zero value here is equivalent to a cancellation.
+*
+* Returns a timestamp of when the watch will expire. All watches are guaranteed to expire at some point in the future,
+* and the returned timestamp will be no later than the requested expiration, but -may- be before the requested expiration.
+* If the returned timestamp is zero it indicates that the watch creation or update has failed. In the case of a faild update, the watch is considered cancelled.
+*
+* DHT watches are accepted with the following conditions:
+* * First-come first-served basis for arbitrary unauthenticated readers, up to network.dht.public_watch_limit per record
+* * If a member (either the owner or a SMPL schema member) has opened the key for writing (even if no writing is performed) then the watch will be signed and guaranteed network.dht.member_watch_limit per writer
+*
+* Members can be specified via the SMPL schema and do not need to allocate writable subkeys in order to offer a member watch capability.
+* @param {string} key
+* @param {ValueSubkeyRangeSet | undefined} [subkeys]
+* @param {string | undefined} [expiration]
+* @param {number | undefined} [count]
+* @returns {Promise<string>}
+*/
+  watchDhtValues(key: string, subkeys?: ValueSubkeyRangeSet, expiration?: string, count?: number): Promise<string>;
+/**
+* Cancels a watch early
+*
+* This is a convenience function that cancels watching all subkeys in a range. The subkeys specified here
+* are subtracted from the watched subkey range. If no range is specified, this is equivalent to cancelling the entire range of subkeys.
+* Only the subkey range is changed, the expiration and count remain the same.
+* If no subkeys remain, the watch is entirely cancelled and will receive no more updates.
+* Returns true if there is any remaining watch for this record
+* Returns false if the entire watch has been cancelled
+* @param {string} key
+* @param {ValueSubkeyRangeSet | undefined} [subkeys]
+* @returns {Promise<boolean>}
+*/
+  cancelDhtWatch(key: string, subkeys?: ValueSubkeyRangeSet): Promise<boolean>;
+/**
+* Inspects a DHT record for subkey state.
+* This is useful for checking if you should push new subkeys to the network, or retrieve the current state of a record from the network
+* to see what needs updating locally.
+*
+* * `key` is the record key to watch. it must first be opened for reading or writing.
+* * `subkeys` is the the range of subkeys to inspect. The range must not exceed 512 discrete non-overlapping or adjacent subranges.
+*    If no range is specified, this is equivalent to inspecting the entire range of subkeys. In total, the list of subkeys returned will be truncated at 512 elements.
+* * `scope` is what kind of range the inspection has:
+*
+*   - DHTReportScope::Local
+*     Results will be only for a locally stored record.
+*     Useful for seeing what subkeys you have locally and which ones have not been retrieved
+*
+*   - DHTReportScope::SyncGet
+*     Return the local sequence numbers and the network sequence numbers with GetValue fanout parameters
+*     Provides an independent view of both the local sequence numbers and the network sequence numbers for nodes that
+*     would be reached as if the local copy did not exist locally.
+*     Useful for determining if the current local copy should be updated from the network.
+*
+*   - DHTReportScope::SyncSet
+*     Return the local sequence numbers and the network sequence numbers with SetValue fanout parameters
+*     Provides an independent view of both the local sequence numbers and the network sequence numbers for nodes that
+*     would be reached as if the local copy did not exist locally.
+*     Useful for determining if the unchanged local copy should be pushed to the network.
+*
+*   - DHTReportScope::UpdateGet
+*     Return the local sequence numbers and the network sequence numbers with GetValue fanout parameters
+*     Provides an view of both the local sequence numbers and the network sequence numbers for nodes that
+*     would be reached as if a GetValue operation were being performed, including accepting newer values from the network.
+*     Useful for determining which subkeys would change with a GetValue operation
+*
+*   - DHTReportScope::UpdateSet
+*     Return the local sequence numbers and the network sequence numbers with SetValue fanout parameters
+*     Provides an view of both the local sequence numbers and the network sequence numbers for nodes that
+*     would be reached as if a SetValue operation were being performed, including accepting newer values from the network.
+*     This simulates a SetValue with the initial sequence number incremented by 1, like a real SetValue would when updating.
+*     Useful for determine which subkeys would change with an SetValue operation
+*
+* Returns a DHTRecordReport with the subkey ranges that were returned that overlapped the schema, and sequence numbers for each of the subkeys in the range.
+* @param {string} key
+* @param {ValueSubkeyRangeSet | undefined} [subkeys]
+* @param {DHTReportScope | undefined} [scope]
+* @returns {Promise<DHTRecordReport>}
+*/
+  inspectDhtRecord(key: string, subkeys?: ValueSubkeyRangeSet, scope?: DHTReportScope): Promise<DHTRecordReport>;
 }
 /**
 */
@@ -1190,6 +1328,11 @@ export class veilidClient {
 */
   static changeLogLevel(layer: string, log_level: VeilidConfigLogLevel): void;
 /**
+* @param {string} layer
+* @param {(string)[]} changes
+*/
+  static changeLogIgnore(layer: string, changes: (string)[]): void;
+/**
 * Shut down Veilid and terminate the API.
 * @returns {Promise<void>}
 */
@@ -1210,6 +1353,11 @@ export class veilidClient {
 */
   static detach(): Promise<void>;
 /**
+* Get the current timestamp, in string format
+* @returns {string}
+*/
+  static now(): string;
+/**
 * Execute an 'internal debug command'.
 * @param {string} command
 * @returns {Promise<string>}
@@ -1225,6 +1373,11 @@ export class veilidClient {
 * @returns {string}
 */
   static versionString(): string;
+/**
+* Return the default veilid configuration, in string format
+* @returns {string}
+*/
+  static defaultConfig(): string;
 }
 /**
 */
@@ -1252,6 +1405,14 @@ export class veilidCrypto {
 * @returns {string}
 */
   static computeDh(kind: string, key: string, secret: string): string;
+/**
+* @param {string} kind
+* @param {string} key
+* @param {string} secret
+* @param {Uint8Array} domain
+* @returns {string}
+*/
+  static generateSharedSecret(kind: string, key: string, secret: string, domain: Uint8Array): string;
 /**
 * @param {string} kind
 * @param {number} len
@@ -1455,21 +1616,101 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
   readonly memory: WebAssembly.Memory;
+  readonly initialize_veilid_wasm: () => void;
+  readonly initialize_veilid_core: (a: number, b: number) => void;
+  readonly change_log_level: (a: number, b: number, c: number, d: number) => void;
+  readonly change_log_ignore: (a: number, b: number, c: number, d: number) => void;
+  readonly startup_veilid_core: (a: number, b: number, c: number) => number;
+  readonly get_veilid_state: () => number;
+  readonly attach: () => number;
+  readonly detach: () => number;
+  readonly shutdown_veilid_core: () => number;
+  readonly routing_context: () => number;
+  readonly release_routing_context: (a: number) => number;
+  readonly routing_context_with_default_safety: (a: number) => number;
+  readonly routing_context_with_safety: (a: number, b: number, c: number) => number;
+  readonly routing_context_with_sequencing: (a: number, b: number, c: number) => number;
+  readonly routing_context_safety: (a: number) => number;
+  readonly routing_context_app_call: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly routing_context_app_message: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly routing_context_create_dht_record: (a: number, b: number, c: number, d: number) => number;
+  readonly routing_context_open_dht_record: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly routing_context_close_dht_record: (a: number, b: number, c: number) => number;
+  readonly routing_context_delete_dht_record: (a: number, b: number, c: number) => number;
+  readonly routing_context_get_dht_value: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly routing_context_set_dht_value: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
+  readonly routing_context_watch_dht_values: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
+  readonly routing_context_cancel_dht_watch: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly routing_context_inspect_dht_record: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
+  readonly new_private_route: () => number;
+  readonly new_custom_private_route: (a: number, b: number, c: number, d: number) => number;
+  readonly import_remote_private_route: (a: number, b: number) => number;
+  readonly release_private_route: (a: number, b: number) => number;
+  readonly app_call_reply: (a: number, b: number, c: number, d: number) => number;
+  readonly open_table_db: (a: number, b: number, c: number) => number;
+  readonly release_table_db: (a: number) => number;
+  readonly delete_table_db: (a: number, b: number) => number;
+  readonly table_db_get_column_count: (a: number) => number;
+  readonly table_db_get_keys: (a: number, b: number) => number;
+  readonly table_db_transact: (a: number) => number;
+  readonly release_table_db_transaction: (a: number) => number;
+  readonly table_db_transaction_commit: (a: number) => number;
+  readonly table_db_transaction_rollback: (a: number) => number;
+  readonly table_db_transaction_store: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
+  readonly table_db_transaction_delete: (a: number, b: number, c: number, d: number) => number;
+  readonly table_db_store: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
+  readonly table_db_load: (a: number, b: number, c: number, d: number) => number;
+  readonly table_db_delete: (a: number, b: number, c: number, d: number) => number;
+  readonly valid_crypto_kinds: (a: number) => void;
+  readonly best_crypto_kind: () => number;
+  readonly verify_signatures: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
+  readonly generate_signatures: (a: number, b: number, c: number, d: number) => number;
+  readonly generate_key_pair: (a: number) => number;
+  readonly crypto_cached_dh: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly crypto_compute_dh: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly crypto_generate_shared_secret: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
+  readonly crypto_random_bytes: (a: number, b: number) => number;
+  readonly crypto_default_salt_length: (a: number) => number;
+  readonly crypto_hash_password: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly crypto_verify_password: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly crypto_derive_shared_secret: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly crypto_random_nonce: (a: number) => number;
+  readonly crypto_random_shared_secret: (a: number) => number;
+  readonly crypto_generate_key_pair: (a: number) => number;
+  readonly crypto_generate_hash: (a: number, b: number, c: number) => number;
+  readonly crypto_validate_key_pair: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly crypto_validate_hash: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly crypto_distance: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly crypto_sign: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
+  readonly crypto_verify: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
+  readonly crypto_aead_overhead: (a: number) => number;
+  readonly crypto_decrypt_aead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => number;
+  readonly crypto_encrypt_aead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => number;
+  readonly crypto_crypt_no_auth: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
+  readonly now: (a: number) => void;
+  readonly debug: (a: number, b: number) => number;
+  readonly veilid_version_string: (a: number) => void;
+  readonly veilid_version: () => number;
+  readonly default_veilid_config: (a: number) => void;
   readonly __wbg_veilidclient_free: (a: number) => void;
   readonly veilidclient_initializeCore: (a: number) => number;
   readonly veilidclient_startupCore: (a: number, b: number, c: number) => number;
   readonly veilidclient_changeLogLevel: (a: number, b: number, c: number) => void;
+  readonly veilidclient_changeLogIgnore: (a: number, b: number, c: number, d: number) => void;
   readonly veilidclient_shutdownCore: () => number;
   readonly veilidclient_getState: () => number;
   readonly veilidclient_attach: () => number;
   readonly veilidclient_detach: () => number;
+  readonly veilidclient_now: (a: number) => void;
   readonly veilidclient_debug: (a: number, b: number) => number;
   readonly veilidclient_version: () => number;
   readonly veilidclient_versionString: (a: number) => void;
+  readonly veilidclient_defaultConfig: (a: number) => void;
   readonly veilidcrypto_validCryptoKinds: () => number;
   readonly veilidcrypto_bestCryptoKind: (a: number) => void;
   readonly veilidcrypto_cachedDh: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
   readonly veilidcrypto_computeDh: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+  readonly veilidcrypto_generateSharedSecret: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
   readonly veilidcrypto_randomBytes: (a: number, b: number, c: number, d: number) => void;
   readonly veilidcrypto_defaultSaltLength: (a: number, b: number, c: number) => void;
   readonly veilidcrypto_hashPassword: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
@@ -1513,7 +1754,10 @@ export interface InitOutput {
   readonly veilidroutingcontext_closeDhtRecord: (a: number, b: number, c: number) => number;
   readonly veilidroutingcontext_deleteDhtRecord: (a: number, b: number, c: number) => number;
   readonly veilidroutingcontext_getDhtValue: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly veilidroutingcontext_setDhtValue: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
+  readonly veilidroutingcontext_setDhtValue: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
+  readonly veilidroutingcontext_watchDhtValues: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
+  readonly veilidroutingcontext_cancelDhtWatch: (a: number, b: number, c: number, d: number) => number;
+  readonly veilidroutingcontext_inspectDhtRecord: (a: number, b: number, c: number, d: number, e: number) => number;
   readonly __wbg_veilidtabledb_free: (a: number) => void;
   readonly veilidtabledb_new: (a: number, b: number, c: number) => number;
   readonly veilidtabledb_openTable: (a: number) => number;
@@ -1542,92 +1786,20 @@ export interface InitOutput {
   readonly veilidcrypto_SHARED_SECRET_LENGTH_ENCODED: () => number;
   readonly veilidroutingcontext_new: (a: number) => void;
   readonly __wbg_veilidcrypto_free: (a: number) => void;
-  readonly initialize_veilid_wasm: () => void;
-  readonly initialize_veilid_core: (a: number, b: number) => void;
-  readonly change_log_level: (a: number, b: number, c: number, d: number) => void;
-  readonly startup_veilid_core: (a: number, b: number, c: number) => number;
-  readonly get_veilid_state: () => number;
-  readonly attach: () => number;
-  readonly detach: () => number;
-  readonly shutdown_veilid_core: () => number;
-  readonly routing_context: () => number;
-  readonly release_routing_context: (a: number) => number;
-  readonly routing_context_with_default_safety: (a: number) => number;
-  readonly routing_context_with_safety: (a: number, b: number, c: number) => number;
-  readonly routing_context_with_sequencing: (a: number, b: number, c: number) => number;
-  readonly routing_context_safety: (a: number) => number;
-  readonly routing_context_app_call: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly routing_context_app_message: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly routing_context_create_dht_record: (a: number, b: number, c: number, d: number) => number;
-  readonly routing_context_open_dht_record: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly routing_context_close_dht_record: (a: number, b: number, c: number) => number;
-  readonly routing_context_delete_dht_record: (a: number, b: number, c: number) => number;
-  readonly routing_context_get_dht_value: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly routing_context_set_dht_value: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
-  readonly routing_context_watch_dht_values: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
-  readonly routing_context_cancel_dht_watch: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly new_private_route: () => number;
-  readonly new_custom_private_route: (a: number, b: number, c: number, d: number) => number;
-  readonly import_remote_private_route: (a: number, b: number) => number;
-  readonly release_private_route: (a: number, b: number) => number;
-  readonly app_call_reply: (a: number, b: number, c: number, d: number) => number;
-  readonly open_table_db: (a: number, b: number, c: number) => number;
-  readonly release_table_db: (a: number) => number;
-  readonly delete_table_db: (a: number, b: number) => number;
-  readonly table_db_get_column_count: (a: number) => number;
-  readonly table_db_get_keys: (a: number, b: number) => number;
-  readonly table_db_transact: (a: number) => number;
-  readonly release_table_db_transaction: (a: number) => number;
-  readonly table_db_transaction_commit: (a: number) => number;
-  readonly table_db_transaction_rollback: (a: number) => number;
-  readonly table_db_transaction_store: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
-  readonly table_db_transaction_delete: (a: number, b: number, c: number, d: number) => number;
-  readonly table_db_store: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
-  readonly table_db_load: (a: number, b: number, c: number, d: number) => number;
-  readonly table_db_delete: (a: number, b: number, c: number, d: number) => number;
-  readonly valid_crypto_kinds: (a: number) => void;
-  readonly best_crypto_kind: () => number;
-  readonly verify_signatures: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
-  readonly generate_signatures: (a: number, b: number, c: number, d: number) => number;
-  readonly generate_key_pair: (a: number) => number;
-  readonly crypto_cached_dh: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_compute_dh: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_random_bytes: (a: number, b: number) => number;
-  readonly crypto_default_salt_length: (a: number) => number;
-  readonly crypto_hash_password: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_verify_password: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_derive_shared_secret: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_random_nonce: (a: number) => number;
-  readonly crypto_random_shared_secret: (a: number) => number;
-  readonly crypto_generate_key_pair: (a: number) => number;
-  readonly crypto_generate_hash: (a: number, b: number, c: number) => number;
-  readonly crypto_validate_key_pair: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_validate_hash: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_distance: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_sign: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
-  readonly crypto_verify: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
-  readonly crypto_aead_overhead: (a: number) => number;
-  readonly crypto_decrypt_aead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => number;
-  readonly crypto_encrypt_aead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => number;
-  readonly crypto_crypt_no_auth: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
-  readonly now: (a: number) => void;
-  readonly debug: (a: number, b: number) => number;
-  readonly veilid_version_string: (a: number) => void;
-  readonly veilid_version: () => number;
   readonly main_rs: () => void;
   readonly __wbindgen_malloc: (a: number, b: number) => number;
   readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
   readonly __wbindgen_export_2: WebAssembly.Table;
-  readonly wasm_bindgen__convert__closures__invoke1_mut__h1121768a0d2649d2: (a: number, b: number, c: number) => void;
-  readonly wasm_bindgen__convert__closures__invoke0_mut__h1e43e59280232723: (a: number, b: number) => void;
-  readonly _dyn_core__ops__function__FnMut___A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__hb29d0082da0fdbf4: (a: number, b: number, c: number) => void;
-  readonly _dyn_core__ops__function__FnMut_____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h4c28f7d4fb4734a9: (a: number, b: number) => void;
-  readonly wasm_bindgen__convert__closures__invoke1_mut__h3ac319385bec47ae: (a: number, b: number, c: number) => void;
-  readonly wasm_bindgen__convert__closures__invoke1_mut__h830ada264719441e: (a: number, b: number, c: number) => void;
+  readonly wasm_bindgen__convert__closures__invoke1_mut__h3ba5efdad9c53702: (a: number, b: number, c: number) => void;
+  readonly wasm_bindgen__convert__closures__invoke0_mut__h24db57e24eb2bb45: (a: number, b: number) => void;
+  readonly _dyn_core__ops__function__FnMut___A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__hdfc83a2aaf2e93ac: (a: number, b: number, c: number) => void;
+  readonly _dyn_core__ops__function__FnMut_____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__hf062b985cda94c45: (a: number, b: number) => void;
+  readonly wasm_bindgen__convert__closures__invoke1_mut__h8e3d26bb4eabb205: (a: number, b: number, c: number) => void;
+  readonly wasm_bindgen__convert__closures__invoke1_mut__he5704df9e2048875: (a: number, b: number, c: number) => void;
   readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
   readonly __wbindgen_free: (a: number, b: number, c: number) => void;
   readonly __wbindgen_exn_store: (a: number) => void;
-  readonly wasm_bindgen__convert__closures__invoke2_mut__h9c6ee8e259748116: (a: number, b: number, c: number, d: number) => void;
+  readonly wasm_bindgen__convert__closures__invoke2_mut__h0345858871bbb0b5: (a: number, b: number, c: number, d: number) => void;
 }
 
 export type SyncInitInput = BufferSource | WebAssembly.Module;

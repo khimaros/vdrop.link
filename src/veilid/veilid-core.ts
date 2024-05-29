@@ -97,9 +97,7 @@ export async function stopVeilid() {
 let ROUTING_CONTEXT_SINGLETON: VeilidRoutingContext | undefined;
 export function getRoutingContext() {
   if (!ROUTING_CONTEXT_SINGLETON) {
-    ROUTING_CONTEXT_SINGLETON = VeilidRoutingContext.create()
-      .withDefaultSafety()
-      .withSequencing('EnsureOrdered');
+    ROUTING_CONTEXT_SINGLETON = VeilidRoutingContext.create();
   }
   return ROUTING_CONTEXT_SINGLETON;
 }

@@ -9,12 +9,14 @@ export const veildCoreInitConfig: VeilidWASMConfig = {
     api: {
       enabled: true,
       level: 'Info',
+      ignore_log_targets: [],
     },
     performance: {
       enabled: false,
       level: 'Info',
       logs_in_timings: false,
       logs_in_console: false,
+      ignore_log_targets: [],
     },
   },
 };
