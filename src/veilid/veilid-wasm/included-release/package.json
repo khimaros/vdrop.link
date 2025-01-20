@@ -1,17 +1,22 @@
 {
   "name": "veilid-wasm",
+  "type": "module",
   "collaborators": [
     "Veilid Team <contact@veilid.com>"
   ],
-  "version": "0.3.2",
+  "description": "Veilid bindings for WebAssembly",
+  "version": "0.4.1",
   "license": "MPL-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.com/veilid/veilid"
+  },
   "files": [
     "veilid_wasm_bg.wasm",
     "veilid_wasm.js",
-    "veilid_wasm.d.ts",
-    "LICENSE.md"
+    "veilid_wasm.d.ts"
   ],
-  "module": "veilid_wasm.js",
+  "main": "veilid_wasm.js",
   "types": "veilid_wasm.d.ts",
   "sideEffects": [
     "./snippets/*"
