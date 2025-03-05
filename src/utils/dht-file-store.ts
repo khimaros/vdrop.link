@@ -99,6 +99,7 @@ const storeBytesIntoKeys = async (
         kind: 'DFLT',
         o_cnt: subKeys.length,
       },
+      null,
       kind
     );
 
@@ -239,6 +240,7 @@ export const storeDhtFile = async ({
       // o_cnt: subKeys.length,
       o_cnt: 1,
     },
+    null,
     bestKind
   );
   await routingContext.setDhtValue(record.key, 0, headerSubKey);

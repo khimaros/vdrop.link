@@ -1,469 +1,81 @@
 /* tslint:disable */
 /* eslint-disable */
-/**
-*/
 export function initialize_veilid_wasm(): void;
-/**
-* @param {string} platform_config
-*/
 export function initialize_veilid_core(platform_config: string): void;
-/**
-* @param {string} layer
-* @param {string} log_level
-*/
 export function change_log_level(layer: string, log_level: string): void;
-/**
-* @param {string} layer
-* @param {string} log_ignore
-*/
 export function change_log_ignore(layer: string, log_ignore: string): void;
-/**
-* @param {Function} update_callback_js
-* @param {string} json_config
-* @returns {Promise<any>}
-*/
 export function startup_veilid_core(update_callback_js: Function, json_config: string): Promise<any>;
-/**
-* @returns {Promise<any>}
-*/
 export function get_veilid_state(): Promise<any>;
-/**
-* @returns {Promise<any>}
-*/
 export function attach(): Promise<any>;
-/**
-* @returns {Promise<any>}
-*/
 export function detach(): Promise<any>;
-/**
-* @returns {Promise<any>}
-*/
 export function shutdown_veilid_core(): Promise<any>;
-/**
-* @returns {Promise<any>}
-*/
 export function routing_context(): Promise<any>;
-/**
-* @param {number} id
-* @returns {number}
-*/
 export function release_routing_context(id: number): number;
-/**
-* @param {number} id
-* @returns {number}
-*/
 export function routing_context_with_default_safety(id: number): number;
-/**
-* @param {number} id
-* @param {string} safety_selection
-* @returns {number}
-*/
 export function routing_context_with_safety(id: number, safety_selection: string): number;
-/**
-* @param {number} id
-* @param {string} sequencing
-* @returns {number}
-*/
 export function routing_context_with_sequencing(id: number, sequencing: string): number;
-/**
-* @param {number} id
-* @returns {Promise<any>}
-*/
 export function routing_context_safety(id: number): Promise<any>;
-/**
-* @param {number} id
-* @param {string} target_string
-* @param {string} request
-* @returns {Promise<any>}
-*/
 export function routing_context_app_call(id: number, target_string: string, request: string): Promise<any>;
-/**
-* @param {number} id
-* @param {string} target_string
-* @param {string} message
-* @returns {Promise<any>}
-*/
 export function routing_context_app_message(id: number, target_string: string, message: string): Promise<any>;
-/**
-* @param {number} id
-* @param {string} schema
-* @param {number} kind
-* @returns {Promise<any>}
-*/
-export function routing_context_create_dht_record(id: number, schema: string, kind: number): Promise<any>;
-/**
-* @param {number} id
-* @param {string} key
-* @param {string | undefined} [writer]
-* @returns {Promise<any>}
-*/
-export function routing_context_open_dht_record(id: number, key: string, writer?: string): Promise<any>;
-/**
-* @param {number} id
-* @param {string} key
-* @returns {Promise<any>}
-*/
+export function routing_context_create_dht_record(id: number, schema: string, owner: string | null | undefined, kind: number): Promise<any>;
+export function routing_context_open_dht_record(id: number, key: string, writer?: string | null): Promise<any>;
 export function routing_context_close_dht_record(id: number, key: string): Promise<any>;
-/**
-* @param {number} id
-* @param {string} key
-* @returns {Promise<any>}
-*/
 export function routing_context_delete_dht_record(id: number, key: string): Promise<any>;
-/**
-* @param {number} id
-* @param {string} key
-* @param {number} subkey
-* @param {boolean} force_refresh
-* @returns {Promise<any>}
-*/
 export function routing_context_get_dht_value(id: number, key: string, subkey: number, force_refresh: boolean): Promise<any>;
-/**
-* @param {number} id
-* @param {string} key
-* @param {number} subkey
-* @param {string} data
-* @param {string | undefined} [writer]
-* @returns {Promise<any>}
-*/
-export function routing_context_set_dht_value(id: number, key: string, subkey: number, data: string, writer?: string): Promise<any>;
-/**
-* @param {number} id
-* @param {string} key
-* @param {string} subkeys
-* @param {string} expiration
-* @param {number} count
-* @returns {Promise<any>}
-*/
+export function routing_context_set_dht_value(id: number, key: string, subkey: number, data: string, writer?: string | null): Promise<any>;
 export function routing_context_watch_dht_values(id: number, key: string, subkeys: string, expiration: string, count: number): Promise<any>;
-/**
-* @param {number} id
-* @param {string} key
-* @param {string} subkeys
-* @returns {Promise<any>}
-*/
 export function routing_context_cancel_dht_watch(id: number, key: string, subkeys: string): Promise<any>;
-/**
-* @param {number} id
-* @param {string} key
-* @param {string} subkeys
-* @param {string} scope
-* @returns {Promise<any>}
-*/
 export function routing_context_inspect_dht_record(id: number, key: string, subkeys: string, scope: string): Promise<any>;
-/**
-* @returns {Promise<any>}
-*/
 export function new_private_route(): Promise<any>;
-/**
-* @param {string} stability
-* @param {string} sequencing
-* @returns {Promise<any>}
-*/
 export function new_custom_private_route(stability: string, sequencing: string): Promise<any>;
-/**
-* @param {string} blob
-* @returns {Promise<any>}
-*/
 export function import_remote_private_route(blob: string): Promise<any>;
-/**
-* @param {string} route_id
-* @returns {Promise<any>}
-*/
 export function release_private_route(route_id: string): Promise<any>;
-/**
-* @param {string} call_id
-* @param {string} message
-* @returns {Promise<any>}
-*/
 export function app_call_reply(call_id: string, message: string): Promise<any>;
-/**
-* @param {string} name
-* @param {number} column_count
-* @returns {Promise<any>}
-*/
 export function open_table_db(name: string, column_count: number): Promise<any>;
-/**
-* @param {number} id
-* @returns {number}
-*/
 export function release_table_db(id: number): number;
-/**
-* @param {string} name
-* @returns {Promise<any>}
-*/
 export function delete_table_db(name: string): Promise<any>;
-/**
-* @param {number} id
-* @returns {number}
-*/
 export function table_db_get_column_count(id: number): number;
-/**
-* @param {number} id
-* @param {number} col
-* @returns {Promise<any>}
-*/
 export function table_db_get_keys(id: number, col: number): Promise<any>;
-/**
-* @param {number} id
-* @returns {number}
-*/
 export function table_db_transact(id: number): number;
-/**
-* @param {number} id
-* @returns {number}
-*/
 export function release_table_db_transaction(id: number): number;
-/**
-* @param {number} id
-* @returns {Promise<any>}
-*/
 export function table_db_transaction_commit(id: number): Promise<any>;
-/**
-* @param {number} id
-* @returns {Promise<any>}
-*/
 export function table_db_transaction_rollback(id: number): Promise<any>;
-/**
-* @param {number} id
-* @param {number} col
-* @param {string} key
-* @param {string} value
-* @returns {Promise<any>}
-*/
 export function table_db_transaction_store(id: number, col: number, key: string, value: string): Promise<any>;
-/**
-* @param {number} id
-* @param {number} col
-* @param {string} key
-* @returns {Promise<any>}
-*/
 export function table_db_transaction_delete(id: number, col: number, key: string): Promise<any>;
-/**
-* @param {number} id
-* @param {number} col
-* @param {string} key
-* @param {string} value
-* @returns {Promise<any>}
-*/
 export function table_db_store(id: number, col: number, key: string, value: string): Promise<any>;
-/**
-* @param {number} id
-* @param {number} col
-* @param {string} key
-* @returns {Promise<any>}
-*/
 export function table_db_load(id: number, col: number, key: string): Promise<any>;
-/**
-* @param {number} id
-* @param {number} col
-* @param {string} key
-* @returns {Promise<any>}
-*/
 export function table_db_delete(id: number, col: number, key: string): Promise<any>;
-/**
-* @returns {string}
-*/
 export function valid_crypto_kinds(): string;
-/**
-* @returns {number}
-*/
 export function best_crypto_kind(): number;
-/**
-* @param {string} node_ids
-* @param {string} data
-* @param {string} signatures
-* @returns {Promise<any>}
-*/
 export function verify_signatures(node_ids: string, data: string, signatures: string): Promise<any>;
-/**
-* @param {string} data
-* @param {string} key_pairs
-* @returns {Promise<any>}
-*/
 export function generate_signatures(data: string, key_pairs: string): Promise<any>;
-/**
-* @param {number} kind
-* @returns {Promise<any>}
-*/
 export function generate_key_pair(kind: number): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} key
-* @param {string} secret
-* @returns {Promise<any>}
-*/
 export function crypto_cached_dh(kind: number, key: string, secret: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} key
-* @param {string} secret
-* @returns {Promise<any>}
-*/
 export function crypto_compute_dh(kind: number, key: string, secret: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} key
-* @param {string} secret
-* @param {string} domain
-* @returns {Promise<any>}
-*/
 export function crypto_generate_shared_secret(kind: number, key: string, secret: string, domain: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {number} len
-* @returns {Promise<any>}
-*/
 export function crypto_random_bytes(kind: number, len: number): Promise<any>;
-/**
-* @param {number} kind
-* @returns {Promise<any>}
-*/
 export function crypto_default_salt_length(kind: number): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} password
-* @param {string} salt
-* @returns {Promise<any>}
-*/
 export function crypto_hash_password(kind: number, password: string, salt: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} password
-* @param {string} password_hash
-* @returns {Promise<any>}
-*/
 export function crypto_verify_password(kind: number, password: string, password_hash: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} password
-* @param {string} salt
-* @returns {Promise<any>}
-*/
 export function crypto_derive_shared_secret(kind: number, password: string, salt: string): Promise<any>;
-/**
-* @param {number} kind
-* @returns {Promise<any>}
-*/
 export function crypto_random_nonce(kind: number): Promise<any>;
-/**
-* @param {number} kind
-* @returns {Promise<any>}
-*/
 export function crypto_random_shared_secret(kind: number): Promise<any>;
-/**
-* @param {number} kind
-* @returns {Promise<any>}
-*/
 export function crypto_generate_key_pair(kind: number): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} data
-* @returns {Promise<any>}
-*/
 export function crypto_generate_hash(kind: number, data: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} key
-* @param {string} secret
-* @returns {Promise<any>}
-*/
 export function crypto_validate_key_pair(kind: number, key: string, secret: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} data
-* @param {string} hash
-* @returns {Promise<any>}
-*/
 export function crypto_validate_hash(kind: number, data: string, hash: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} key1
-* @param {string} key2
-* @returns {Promise<any>}
-*/
 export function crypto_distance(kind: number, key1: string, key2: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} key
-* @param {string} secret
-* @param {string} data
-* @returns {Promise<any>}
-*/
 export function crypto_sign(kind: number, key: string, secret: string, data: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} key
-* @param {string} data
-* @param {string} signature
-* @returns {Promise<any>}
-*/
 export function crypto_verify(kind: number, key: string, data: string, signature: string): Promise<any>;
-/**
-* @param {number} kind
-* @returns {Promise<any>}
-*/
 export function crypto_aead_overhead(kind: number): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} body
-* @param {string} nonce
-* @param {string} shared_secret
-* @param {string | undefined} [associated_data]
-* @returns {Promise<any>}
-*/
-export function crypto_decrypt_aead(kind: number, body: string, nonce: string, shared_secret: string, associated_data?: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} body
-* @param {string} nonce
-* @param {string} shared_secret
-* @param {string | undefined} [associated_data]
-* @returns {Promise<any>}
-*/
-export function crypto_encrypt_aead(kind: number, body: string, nonce: string, shared_secret: string, associated_data?: string): Promise<any>;
-/**
-* @param {number} kind
-* @param {string} body
-* @param {string} nonce
-* @param {string} shared_secret
-* @returns {Promise<any>}
-*/
+export function crypto_decrypt_aead(kind: number, body: string, nonce: string, shared_secret: string, associated_data?: string | null): Promise<any>;
+export function crypto_encrypt_aead(kind: number, body: string, nonce: string, shared_secret: string, associated_data?: string | null): Promise<any>;
 export function crypto_crypt_no_auth(kind: number, body: string, nonce: string, shared_secret: string): Promise<any>;
-/**
-* @returns {string}
-*/
 export function now(): string;
-/**
-* @param {string} command
-* @returns {Promise<any>}
-*/
 export function debug(command: string): Promise<any>;
-/**
-* @returns {string}
-*/
 export function veilid_version_string(): string;
-/**
-* @returns {any}
-*/
 export function veilid_version(): any;
-/**
-* @returns {string}
-*/
 export function default_veilid_config(): string;
-
-export type UpdateVeilidFunction = (event: VeilidUpdate) => void;
-
-// Type overrides for structs that always get serialized by serde.
-export type CryptoKey = string;
-export type Nonce = string;
-export type Signature = string;
-export type KeyPair = `${PublicKey}:${SecretKey}`;
-export type FourCC = "NONE" | "VLD0" | string;
-export type CryptoTyped<TCryptoKey extends string> = `${FourCC}:${TCryptoKey}`;
-export type CryptoTypedGroup<TCryptoKey extends string> = Array<CryptoTyped<TCryptoKey>>;
-
-
 export interface VeilidWASMConfigLoggingPerformance {
     enabled: boolean;
     level: VeilidConfigLogLevel;
@@ -498,36 +110,31 @@ export interface VeilidVersion {
     patch: number;
 }
 
-export interface SafetySpec {
-    preferred_route?: string;
-    hop_count: number;
-    stability: Stability;
-    sequencing: Sequencing;
+
+export type UpdateVeilidFunction = (event: VeilidUpdate) => void;
+
+// Type overrides for structs that always get serialized by serde.
+export type CryptoKey = string;
+export type Nonce = string;
+export type Signature = string;
+export type KeyPair = `${PublicKey}:${SecretKey}`;
+export type FourCC = "NONE" | "VLD0" | string;
+export type CryptoTyped<TCryptoKey extends string> = `${FourCC}:${TCryptoKey}`;
+export type CryptoTypedGroup<TCryptoKey extends string> = Array<CryptoTyped<TCryptoKey>>;
+
+
+export type TimestampDuration = string;
+
+export type Timestamp = string;
+
+export interface KeyPair {
+    key: PublicKey;
+    secret: SecretKey;
 }
 
-type __SafetySelectionSafetySpec = SafetySpec;
-type __SafetySelectionSequencing = Sequencing;
-declare namespace SafetySelection {
-    export type Unsafe = { Unsafe: __SafetySelectionSequencing };
-    export type Safe = { Safe: __SafetySelectionSafetySpec };
-}
+export type ValueSeqNum = number;
 
-export type SafetySelection = { Unsafe: Sequencing } | { Safe: SafetySpec };
-
-declare namespace Stability {
-    export type LowLatency = "LowLatency";
-    export type Reliable = "Reliable";
-}
-
-export type Stability = "LowLatency" | "Reliable";
-
-declare namespace Sequencing {
-    export type NoPreference = "NoPreference";
-    export type PreferOrdered = "PreferOrdered";
-    export type EnsureOrdered = "EnsureOrdered";
-}
-
-export type Sequencing = "NoPreference" | "PreferOrdered" | "EnsureOrdered";
+export type ValueSubkey = number;
 
 export type TypedSharedSecretGroup = CryptoTypedGroup<SharedSecret>;
 
@@ -550,6 +157,83 @@ export type TypedSecret = CryptoTyped<SecretKey>;
 export type TypedKey = CryptoTyped<PublicKey>;
 
 export type CryptoKind = FourCC;
+
+export interface TableInfo {
+    table_name: string;
+    io_stats_since_previous: IOStatsInfo;
+    io_stats_overall: IOStatsInfo;
+    column_count: number;
+    columns: ColumnInfo[];
+}
+
+export interface IOStatsInfo {
+    transactions: AlignedU64;
+    reads: AlignedU64;
+    cache_reads: AlignedU64;
+    writes: AlignedU64;
+    bytes_read: ByteCount;
+    cache_read_bytes: ByteCount;
+    bytes_written: ByteCount;
+    started: Timestamp;
+    span: TimestampDuration;
+}
+
+export interface ColumnInfo {
+    key_count: AlignedU64;
+}
+
+declare namespace DHTReportScope {
+    export type Local = "Local";
+    export type SyncGet = "SyncGet";
+    export type SyncSet = "SyncSet";
+    export type UpdateGet = "UpdateGet";
+    export type UpdateSet = "UpdateSet";
+}
+
+export type DHTReportScope = "Local" | "SyncGet" | "SyncSet" | "UpdateGet" | "UpdateSet";
+
+export interface DHTRecordReport {
+    subkeys: ValueSubkeyRangeSet;
+    offline_subkeys: ValueSubkeyRangeSet;
+    local_seqs: ValueSeqNum[];
+    network_seqs: ValueSeqNum[];
+}
+
+export type AlignedU64 = string;
+
+export type ByteCount = string;
+
+export type OperationId = string;
+
+export interface Nonce {
+    bytes: number[];
+}
+
+export interface Signature {
+    bytes: number[];
+}
+
+export type CryptoKeyDistance = CryptoKey;
+
+export type RouteId = CryptoKey;
+
+export type SharedSecret = CryptoKey;
+
+export type HashDigest = CryptoKey;
+
+export type SecretKey = CryptoKey;
+
+export type PublicKey = CryptoKey;
+
+export interface CryptoKey {
+    bytes: number[];
+}
+
+export interface ValueData {
+    seq: ValueSeqNum;
+    data: Uint8Array;
+    writer: PublicKey;
+}
 
 export interface VeilidState {
     attachment: VeilidStateAttachment;
@@ -609,83 +293,40 @@ declare namespace AttachmentState {
 
 export type AttachmentState = "Detached" | "Attaching" | "AttachedWeak" | "AttachedGood" | "AttachedStrong" | "FullyAttached" | "OverAttached" | "Detaching";
 
-export type Timestamp = string;
-
-export interface DHTSchemaDFLT {
-    o_cnt: number;
+export interface SafetySpec {
+    preferred_route?: string;
+    hop_count: number;
+    stability: Stability;
+    sequencing: Sequencing;
 }
 
-declare namespace DHTReportScope {
-    export type Local = "Local";
-    export type SyncGet = "SyncGet";
-    export type SyncSet = "SyncSet";
-    export type UpdateGet = "UpdateGet";
-    export type UpdateSet = "UpdateSet";
+type __SafetySelectionSafetySpec = SafetySpec;
+type __SafetySelectionSequencing = Sequencing;
+declare namespace SafetySelection {
+    export type Unsafe = { Unsafe: __SafetySelectionSequencing };
+    export type Safe = { Safe: __SafetySelectionSafetySpec };
 }
 
-export type DHTReportScope = "Local" | "SyncGet" | "SyncSet" | "UpdateGet" | "UpdateSet";
+export type SafetySelection = { Unsafe: Sequencing } | { Safe: SafetySpec };
 
-export interface DHTRecordReport {
-    subkeys: ValueSubkeyRangeSet;
-    offline_subkeys: ValueSubkeyRangeSet;
-    local_seqs: ValueSeqNum[];
-    network_seqs: ValueSeqNum[];
+declare namespace Stability {
+    export type LowLatency = "LowLatency";
+    export type Reliable = "Reliable";
 }
 
-export interface VeilidAppCall {
-    sender?: TypedKey;
-    route_id?: string;
-    message: Uint8Array;
-    call_id: OperationId;
+export type Stability = "LowLatency" | "Reliable";
+
+declare namespace Sequencing {
+    export type NoPreference = "NoPreference";
+    export type PreferOrdered = "PreferOrdered";
+    export type EnsureOrdered = "EnsureOrdered";
 }
 
-export interface VeilidAppMessage {
-    sender?: string;
-    route_id?: string;
-    message: Uint8Array;
-}
+export type Sequencing = "NoPreference" | "PreferOrdered" | "EnsureOrdered";
 
-export type ValueSeqNum = number;
-
-export type ValueSubkey = number;
+export type ValueSubkeyRangeSet = RangeSetBlaze<ValueSubkey>;
 
 export type DHTSchema = ({ kind: "DFLT" } & DHTSchemaDFLT) | ({ kind: "SMPL" } & DHTSchemaSMPL);
-
-export type VeilidAPIError = { kind: "NotInitialized" } | { kind: "AlreadyInitialized" } | { kind: "Timeout" } | { kind: "TryAgain"; message: string } | { kind: "Shutdown" } | { kind: "InvalidTarget"; message: string } | { kind: "NoConnection"; message: string } | { kind: "KeyNotFound"; key: TypedKey } | { kind: "Internal"; message: string } | { kind: "Unimplemented"; message: string } | { kind: "ParseError"; message: string; value: string } | { kind: "InvalidArgument"; context: string; argument: string; value: string } | { kind: "MissingArgument"; context: string; argument: string } | { kind: "Generic"; message: string };
-
-export interface TableInfo {
-    table_name: string;
-    io_stats_since_previous: IOStatsInfo;
-    io_stats_overall: IOStatsInfo;
-    column_count: number;
-    columns: ColumnInfo[];
-}
-
-export interface IOStatsInfo {
-    transactions: AlignedU64;
-    reads: AlignedU64;
-    cache_reads: AlignedU64;
-    writes: AlignedU64;
-    bytes_read: ByteCount;
-    cache_read_bytes: ByteCount;
-    bytes_written: ByteCount;
-    started: Timestamp;
-    span: TimestampDuration;
-}
-
-export interface ColumnInfo {
-    key_count: AlignedU64;
-}
-
-export interface DHTSchemaSMPL {
-    o_cnt: number;
-    members: DHTSchemaSMPLMember[];
-}
-
-export interface DHTSchemaSMPLMember {
-    m_key: PublicKey;
-    m_cnt: number;
-}
 
 export interface DHTRecordDescriptor {
     key: TypedKey;
@@ -694,42 +335,7 @@ export interface DHTRecordDescriptor {
     schema: DHTSchema;
 }
 
-export interface KeyPair {
-    key: PublicKey;
-    secret: SecretKey;
-}
-
-export interface Nonce {
-    bytes: number[];
-}
-
-export interface Signature {
-    bytes: number[];
-}
-
-export type CryptoKeyDistance = CryptoKey;
-
-export type RouteId = CryptoKey;
-
-export type SharedSecret = CryptoKey;
-
-export type HashDigest = CryptoKey;
-
-export type SecretKey = CryptoKey;
-
-export type PublicKey = CryptoKey;
-
-export interface CryptoKey {
-    bytes: number[];
-}
-
-export type TimestampDuration = string;
-
-export type AlignedU64 = string;
-
-export type ByteCount = string;
-
-export type OperationId = string;
+export type VeilidAPIError = { kind: "NotInitialized" } | { kind: "AlreadyInitialized" } | { kind: "Timeout" } | { kind: "TryAgain"; message: string } | { kind: "Shutdown" } | { kind: "InvalidTarget"; message: string } | { kind: "NoConnection"; message: string } | { kind: "KeyNotFound"; key: TypedKey } | { kind: "Internal"; message: string } | { kind: "Unimplemented"; message: string } | { kind: "ParseError"; message: string; value: string } | { kind: "InvalidArgument"; context: string; argument: string; value: string } | { kind: "MissingArgument"; context: string; argument: string } | { kind: "Generic"; message: string };
 
 export interface VeilidConfigInner {
     program_name: string;
@@ -939,9 +545,11 @@ export interface RPCStats {
     last_question_ts: Timestamp | undefined;
     last_seen_ts: Timestamp | undefined;
     first_consecutive_seen_ts: Timestamp | undefined;
-    recent_lost_answers: number;
     failed_to_send: number;
-    answer?: AnswerStats;
+    recent_lost_answers_unordered?: number;
+    recent_lost_answers_ordered?: number;
+    answer_unordered?: AnswerStats;
+    answer_ordered?: AnswerStats;
 }
 
 export interface AnswerStats {
@@ -992,684 +600,486 @@ export interface LatencyStats {
     fastest: TimestampDuration;
     average: TimestampDuration;
     slowest: TimestampDuration;
+    tm90?: TimestampDuration;
+    tm75?: TimestampDuration;
+    p90?: TimestampDuration;
+    p75?: TimestampDuration;
 }
 
-export type ValueSubkeyRangeSet = RangeSetBlaze<ValueSubkey>;
-
-export interface ValueData {
-    seq: ValueSeqNum;
-    data: Uint8Array;
-    writer: PublicKey;
+export interface DHTSchemaSMPL {
+    o_cnt: number;
+    members: DHTSchemaSMPLMember[];
 }
 
-/**
-*/
+export interface DHTSchemaSMPLMember {
+    m_key: PublicKey;
+    m_cnt: number;
+}
+
+export interface DHTSchemaDFLT {
+    o_cnt: number;
+}
+
+export interface VeilidAppCall {
+    sender?: TypedKey;
+    route_id?: string;
+    message: Uint8Array;
+    call_id: OperationId;
+}
+
+export interface VeilidAppMessage {
+    sender?: string;
+    route_id?: string;
+    message: Uint8Array;
+}
+
 export class VeilidRoutingContext {
   free(): void;
-/**
-* Create a new VeilidRoutingContext, without any privacy or sequencing settings.
-*/
+  /**
+   * Create a new VeilidRoutingContext, without any privacy or sequencing settings.
+   */
   constructor();
-/**
-* Same as `new VeilidRoutingContext()` except easier to chain.
-* @returns {VeilidRoutingContext}
-*/
+  /**
+   * Same as `new VeilidRoutingContext()` except easier to chain.
+   */
   static create(): VeilidRoutingContext;
-/**
-* Allocate a new private route set with default cryptography and network options.
-* Returns a route id and a publishable 'blob' with the route encrypted with each crypto kind.
-* Those nodes importing the blob will have their choice of which crypto kind to use.
-*
-* Returns a route id and 'blob' that can be published over some means (DHT or otherwise) to be imported by another Veilid node.
-* @returns {Promise<VeilidRouteBlob>}
-*/
+  /**
+   * Allocate a new private route set with default cryptography and network options.
+   * Returns a route id and a publishable 'blob' with the route encrypted with each crypto kind.
+   * Those nodes importing the blob will have their choice of which crypto kind to use.
+   *
+   * Returns a route id and 'blob' that can be published over some means (DHT or otherwise) to be imported by another Veilid node.
+   */
   static newPrivateRoute(): Promise<VeilidRouteBlob>;
-/**
-* Import a private route blob as a remote private route.
-*
-* Returns a route id that can be used to send private messages to the node creating this route.
-* @param {string} blob
-* @returns {CryptoKey}
-*/
+  /**
+   * Import a private route blob as a remote private route.
+   *
+   * Returns a route id that can be used to send private messages to the node creating this route.
+   */
   importRemotePrivateRoute(blob: string): CryptoKey;
-/**
-* Allocate a new private route and specify a specific cryptosystem, stability and sequencing preference.
-* Returns a route id and a publishable 'blob' with the route encrypted with each crypto kind.
-* Those nodes importing the blob will have their choice of which crypto kind to use.
-*
-* Returns a route id and 'blob' that can be published over some means (DHT or otherwise) to be imported by another Veilid node.
-* @param {Stability} stability
-* @param {Sequencing} sequencing
-* @returns {Promise<VeilidRouteBlob>}
-*/
+  /**
+   * Allocate a new private route and specify a specific cryptosystem, stability and sequencing preference.
+   * Returns a route id and a publishable 'blob' with the route encrypted with each crypto kind.
+   * Those nodes importing the blob will have their choice of which crypto kind to use.
+   *
+   * Returns a route id and 'blob' that can be published over some means (DHT or otherwise) to be imported by another Veilid node.
+   */
   static newCustomPrivateRoute(stability: Stability, sequencing: Sequencing): Promise<VeilidRouteBlob>;
-/**
-* Release either a locally allocated or remotely imported private route.
-*
-* This will deactivate the route and free its resources and it can no longer be sent to or received from.
-* @param {string} route_id
-*/
+  /**
+   * Release either a locally allocated or remotely imported private route.
+   *
+   * This will deactivate the route and free its resources and it can no longer be sent to or received from.
+   */
   static releasePrivateRoute(route_id: string): void;
-/**
-* Respond to an AppCall received over a VeilidUpdate::AppCall.
-*
-* * `call_id` - specifies which call to reply to, and it comes from a VeilidUpdate::AppCall, specifically the VeilidAppCall::id() value.
-* * `message` - is an answer blob to be returned by the remote node's RoutingContext::app_call() function, and may be up to 32768 bytes
-* @param {string} call_id
-* @param {Uint8Array} message
-* @returns {Promise<void>}
-*/
+  /**
+   * Respond to an AppCall received over a VeilidUpdate::AppCall.
+   *
+   * * `call_id` - specifies which call to reply to, and it comes from a VeilidUpdate::AppCall, specifically the VeilidAppCall::id() value.
+   * * `message` - is an answer blob to be returned by the remote node's RoutingContext::app_call() function, and may be up to 32768 bytes
+   */
   static appCallReply(call_id: string, message: Uint8Array): Promise<void>;
-/**
-* Turn on sender privacy, enabling the use of safety routes. This is the default and
-* calling this function is only necessary if you have previously disable safety or used other parameters.
-* Returns a new instance of VeilidRoutingContext - does not mutate.
-*
-* Default values for hop count, stability and sequencing preferences are used.
-*
-* * Hop count default is dependent on config, but is set to 1 extra hop.
-* * Stability default is to choose 'low latency' routes, preferring them over long-term reliability.
-* * Sequencing default is to have no preference for ordered vs unordered message delivery
-*
-* To customize the safety selection in use, use [VeilidRoutingContext::withSafety].
-* @returns {VeilidRoutingContext}
-*/
+  /**
+   * Turn on sender privacy, enabling the use of safety routes. This is the default and
+   * calling this function is only necessary if you have previously disable safety or used other parameters.
+   * Returns a new instance of VeilidRoutingContext - does not mutate.
+   *
+   * Default values for hop count, stability and sequencing preferences are used.
+   *
+   * * Hop count default is dependent on config, but is set to 1 extra hop.
+   * * Stability default is to choose 'low latency' routes, preferring them over long-term reliability.
+   * * Sequencing default is to have no preference for ordered vs unordered message delivery
+   *
+   * To customize the safety selection in use, use [VeilidRoutingContext::withSafety].
+   */
   withDefaultSafety(): VeilidRoutingContext;
-/**
-* Use a custom [SafetySelection]. Can be used to disable safety via [SafetySelection::Unsafe]
-* Returns a new instance of VeilidRoutingContext - does not mutate.
-* @param {SafetySelection} safety_selection
-* @returns {VeilidRoutingContext}
-*/
+  /**
+   * Use a custom [SafetySelection]. Can be used to disable safety via [SafetySelection::Unsafe]
+   * Returns a new instance of VeilidRoutingContext - does not mutate.
+   */
   withSafety(safety_selection: SafetySelection): VeilidRoutingContext;
-/**
-* Use a specified `Sequencing` preference.
-* Returns a new instance of VeilidRoutingContext - does not mutate.
-* @param {Sequencing} sequencing
-* @returns {VeilidRoutingContext}
-*/
+  /**
+   * Use a specified `Sequencing` preference.
+   * Returns a new instance of VeilidRoutingContext - does not mutate.
+   */
   withSequencing(sequencing: Sequencing): VeilidRoutingContext;
-/**
-* Get the safety selection in use on this routing context
-* @returns the SafetySelection currently in use if successful.
-* @returns {SafetySelection}
-*/
+  /**
+   * Get the safety selection in use on this routing context
+   * @returns the SafetySelection currently in use if successful.
+   */
   safety(): SafetySelection;
-/**
-* App-level unidirectional message that does not expect any value to be returned.
-*
-* Veilid apps may use this for arbitrary message passing.
-*
-* @param {string} target - can be either a direct node id or a private route.
-* @param {string} message - an arbitrary message blob of up to `32768` bytes.
-*/
+  /**
+   * App-level unidirectional message that does not expect any value to be returned.
+   *
+   * Veilid apps may use this for arbitrary message passing.
+   *
+   * @param {string} target - can be either a direct node id or a private route.
+   * @param {string} message - an arbitrary message blob of up to `32768` bytes.
+   */
   appMessage(target_string: string, message: Uint8Array): Promise<void>;
-/**
-* App-level bidirectional call that expects a response to be returned.
-*
-* Veilid apps may use this for arbitrary message passing.
-*
-* @param {string} target_string - can be either a direct node id or a private route.
-* @param {Uint8Array} message - an arbitrary message blob of up to `32768` bytes.
-* @returns {Uint8Array} an answer blob of up to `32768` bytes.
-*/
+  /**
+   * App-level bidirectional call that expects a response to be returned.
+   *
+   * Veilid apps may use this for arbitrary message passing.
+   *
+   * @param {string} target_string - can be either a direct node id or a private route.
+   * @param {Uint8Array} message - an arbitrary message blob of up to `32768` bytes.
+   * @returns {Uint8Array} an answer blob of up to `32768` bytes.
+   */
   appCall(target_string: string, request: Uint8Array): Promise<Uint8Array>;
-/**
-* DHT Records Creates a new DHT record a specified crypto kind and schema
-*
-* The record is considered 'open' after the create operation succeeds.
-*
-* @returns the newly allocated DHT record's key if successful.
-* @param {DHTSchema} schema
-* @param {string} kind
-* @returns {Promise<DHTRecordDescriptor>}
-*/
-  createDhtRecord(schema: DHTSchema, kind: string): Promise<DHTRecordDescriptor>;
-/**
-* Opens a DHT record at a specific key.
-*
-* Associates a secret if one is provided to provide writer capability. Records may only be opened or created. To re-open with a different routing context, first close the value.
-*
-* @returns the DHT record descriptor for the opened record if successful.
-* @param {string} writer - Stringified key pair, in the form of `key:secret` where `key` and `secret` are base64Url encoded.
-* @param {string} key - key of the DHT record.
-*/
-  openDhtRecord(key: string, writer?: string): Promise<DHTRecordDescriptor>;
-/**
-* Closes a DHT record at a specific key that was opened with create_dht_record or open_dht_record.
-*
-* Closing a record allows you to re-open it with a different routing context
-* @param {string} key
-* @returns {Promise<void>}
-*/
+  /**
+   * DHT Records
+   * Deterministicly builds the record key for a given schema and owner public key
+   */
+  getDhtRecordKey(schema: DHTSchema, owner: string, kind?: string | null): Promise<string>;
+  /**
+   * Creates a new DHT record
+   *
+   * The record is considered 'open' after the create operation succeeds.
+   * * 'schema' - the schema to use when creating the DHT record
+   * * 'owner' - optionally specify an owner keypair to use. If you leave this as None then a random one will be generated
+   * * 'kind' - specify a cryptosystem kind to use. Normally you will leave this as None to choose the 'best' cryptosystem available.
+   * Returns the newly allocated DHT record's key if successful.   
+   *
+   * Note: if you pass in an owner keypair this call is a deterministic! This means that if you try to create a new record for a given owner and schema that already exists it *will* fail.
+   */
+  createDhtRecord(schema: DHTSchema, owner?: string | null, kind?: string | null): Promise<DHTRecordDescriptor>;
+  /**
+   * Opens a DHT record at a specific key.
+   *
+   * Associates a 'default_writer' secret if one is provided to provide writer capability. The
+   * writer can be overridden if specified here via the set_dht_value writer.
+   *
+   * Records may only be opened or created. If a record is re-opened it will use the new writer and routing context
+   * ignoring the settings of the last time it was opened. This allows one to open a record a second time
+   * without first closing it, which will keep the active 'watches' on the record but change the default writer or
+   * safety selection.
+   *
+   * @returns the DHT record descriptor for the opened record if successful.
+   * @param {string} key - key of the DHT record.
+   * @param {string} default_writer - Stringified key pair, in the form of `key:secret` where `key` and `secret` are base64Url encoded.
+   */
+  openDhtRecord(key: string, default_writer?: string | null): Promise<DHTRecordDescriptor>;
+  /**
+   * Closes a DHT record at a specific key that was opened with create_dht_record or open_dht_record.
+   *
+   * Closing a record allows you to re-open it with a different routing context
+   */
   closeDhtRecord(key: string): Promise<void>;
-/**
-* Deletes a DHT record at a specific key
-*
-* If the record is opened, it must be closed before it is deleted.
-* Deleting a record does not delete it from the network, but will remove the storage of the record locally,
-* and will prevent its value from being refreshed on the network by this node.
-* @param {string} key
-* @returns {Promise<void>}
-*/
+  /**
+   * Deletes a DHT record at a specific key.
+   *
+   * If the record is opened, it must be closed before it is deleted.
+   * Deleting a record does not delete it from the network, but will remove the storage of the record
+   * locally, and will prevent its value from being refreshed on the network by this node.
+   */
   deleteDhtRecord(key: string): Promise<void>;
-/**
-* Gets the latest value of a subkey.
-*
-* May pull the latest value from the network, but by settings 'force_refresh' you can force a network data refresh.
-*
-* Returns `undefined` if the value subkey has not yet been set.
-* Returns a Uint8Array of `data` if the value subkey has valid data.
-* @param {string} key
-* @param {number} subkey
-* @param {boolean} forceRefresh
-* @returns {Promise<ValueData | undefined>}
-*/
+  /**
+   * Gets the latest value of a subkey.
+   *
+   * May pull the latest value from the network, but by settings 'force_refresh' you can force a network data refresh.
+   *
+   * Returns `undefined` if the value subkey has not yet been set.
+   * Returns a Uint8Array of `data` if the value subkey has valid data.
+   */
   getDhtValue(key: string, subkey: number, forceRefresh: boolean): Promise<ValueData | undefined>;
-/**
-* Pushes a changed subkey value to the network
-*
-* Returns `undefined` if the value was successfully put.
-* Returns a Uint8Array of `data` if the value put was older than the one available on the network.
-* @param {string} key
-* @param {number} subkey
-* @param {Uint8Array} data
-* @param {string | undefined} [writer]
-* @returns {Promise<ValueData | undefined>}
-*/
-  setDhtValue(key: string, subkey: number, data: Uint8Array, writer?: string): Promise<ValueData | undefined>;
-/**
-* Add or update a watch to a DHT value that informs the user via an VeilidUpdate::ValueChange callback when the record has subkeys change.
-* One remote node will be selected to perform the watch and it will offer an expiration time based on a suggestion, and make an attempt to
-* continue to report changes via the callback. Nodes that agree to doing watches will be put on our 'ping' list to ensure they are still around
-* otherwise the watch will be cancelled and will have to be re-watched.
-*
-* There is only one watch permitted per record. If a change to a watch is desired, the previous one will be overwritten.
-* * `key` is the record key to watch. it must first be opened for reading or writing.
-* * `subkeys` is the the range of subkeys to watch. The range must not exceed 512 discrete non-overlapping or adjacent subranges. If no range is specified, this is equivalent to watching the entire range of subkeys.
-* * `expiration` is the desired timestamp of when to automatically terminate the watch, in microseconds. If this value is less than `network.rpc.timeout_ms` milliseconds in the future, this function will return an error immediately.
-* * `count` is the number of times the watch will be sent, maximum. A zero value here is equivalent to a cancellation.
-*
-* Returns a timestamp of when the watch will expire. All watches are guaranteed to expire at some point in the future,
-* and the returned timestamp will be no later than the requested expiration, but -may- be before the requested expiration.
-* If the returned timestamp is zero it indicates that the watch creation or update has failed. In the case of a faild update, the watch is considered cancelled.
-*
-* DHT watches are accepted with the following conditions:
-* * First-come first-served basis for arbitrary unauthenticated readers, up to network.dht.public_watch_limit per record
-* * If a member (either the owner or a SMPL schema member) has opened the key for writing (even if no writing is performed) then the watch will be signed and guaranteed network.dht.member_watch_limit per writer
-*
-* Members can be specified via the SMPL schema and do not need to allocate writable subkeys in order to offer a member watch capability.
-* @param {string} key
-* @param {ValueSubkeyRangeSet | undefined} [subkeys]
-* @param {string | undefined} [expiration]
-* @param {number | undefined} [count]
-* @returns {Promise<string>}
-*/
-  watchDhtValues(key: string, subkeys?: ValueSubkeyRangeSet, expiration?: string, count?: number): Promise<string>;
-/**
-* Cancels a watch early
-*
-* This is a convenience function that cancels watching all subkeys in a range. The subkeys specified here
-* are subtracted from the watched subkey range. If no range is specified, this is equivalent to cancelling the entire range of subkeys.
-* Only the subkey range is changed, the expiration and count remain the same.
-* If no subkeys remain, the watch is entirely cancelled and will receive no more updates.
-* Returns true if there is any remaining watch for this record
-* Returns false if the entire watch has been cancelled
-* @param {string} key
-* @param {ValueSubkeyRangeSet | undefined} [subkeys]
-* @returns {Promise<boolean>}
-*/
-  cancelDhtWatch(key: string, subkeys?: ValueSubkeyRangeSet): Promise<boolean>;
-/**
-* Inspects a DHT record for subkey state.
-* This is useful for checking if you should push new subkeys to the network, or retrieve the current state of a record from the network
-* to see what needs updating locally.
-*
-* * `key` is the record key to watch. it must first be opened for reading or writing.
-* * `subkeys` is the the range of subkeys to inspect. The range must not exceed 512 discrete non-overlapping or adjacent subranges.
-*    If no range is specified, this is equivalent to inspecting the entire range of subkeys. In total, the list of subkeys returned will be truncated at 512 elements.
-* * `scope` is what kind of range the inspection has:
-*
-*   - DHTReportScope::Local
-*     Results will be only for a locally stored record.
-*     Useful for seeing what subkeys you have locally and which ones have not been retrieved
-*
-*   - DHTReportScope::SyncGet
-*     Return the local sequence numbers and the network sequence numbers with GetValue fanout parameters
-*     Provides an independent view of both the local sequence numbers and the network sequence numbers for nodes that
-*     would be reached as if the local copy did not exist locally.
-*     Useful for determining if the current local copy should be updated from the network.
-*
-*   - DHTReportScope::SyncSet
-*     Return the local sequence numbers and the network sequence numbers with SetValue fanout parameters
-*     Provides an independent view of both the local sequence numbers and the network sequence numbers for nodes that
-*     would be reached as if the local copy did not exist locally.
-*     Useful for determining if the unchanged local copy should be pushed to the network.
-*
-*   - DHTReportScope::UpdateGet
-*     Return the local sequence numbers and the network sequence numbers with GetValue fanout parameters
-*     Provides an view of both the local sequence numbers and the network sequence numbers for nodes that
-*     would be reached as if a GetValue operation were being performed, including accepting newer values from the network.
-*     Useful for determining which subkeys would change with a GetValue operation
-*
-*   - DHTReportScope::UpdateSet
-*     Return the local sequence numbers and the network sequence numbers with SetValue fanout parameters
-*     Provides an view of both the local sequence numbers and the network sequence numbers for nodes that
-*     would be reached as if a SetValue operation were being performed, including accepting newer values from the network.
-*     This simulates a SetValue with the initial sequence number incremented by 1, like a real SetValue would when updating.
-*     Useful for determine which subkeys would change with an SetValue operation
-*
-* Returns a DHTRecordReport with the subkey ranges that were returned that overlapped the schema, and sequence numbers for each of the subkeys in the range.
-* @param {string} key
-* @param {ValueSubkeyRangeSet | undefined} [subkeys]
-* @param {DHTReportScope | undefined} [scope]
-* @returns {Promise<DHTRecordReport>}
-*/
-  inspectDhtRecord(key: string, subkeys?: ValueSubkeyRangeSet, scope?: DHTReportScope): Promise<DHTRecordReport>;
+  /**
+   * Pushes a changed subkey value to the network.
+   * The DHT record must first by opened via open_dht_record or create_dht_record.
+   *
+   * The writer, if specified, will override the 'default_writer' specified when the record is opened.
+   *
+   * Returns `undefined` if the value was successfully put.
+   * Returns a Uint8Array of `data` if the value put was older than the one available on the network.
+   */
+  setDhtValue(key: string, subkey: number, data: Uint8Array, writer?: string | null): Promise<ValueData | undefined>;
+  /**
+   * Add or update a watch to a DHT value that informs the user via an VeilidUpdate::ValueChange callback when the record has subkeys change.
+   * One remote node will be selected to perform the watch and it will offer an expiration time based on a suggestion, and make an attempt to
+   * continue to report changes via the callback. Nodes that agree to doing watches will be put on our 'ping' list to ensure they are still around
+   * otherwise the watch will be cancelled and will have to be re-watched.
+   *
+   * There is only one watch permitted per record. If a change to a watch is desired, the previous one will be overwritten.
+   * * `key` is the record key to watch. it must first be opened for reading or writing.
+   * * `subkeys` is the the range of subkeys to watch. The range must not exceed 512 discrete non-overlapping or adjacent subranges. If no range is specified, this is equivalent to watching the entire range of subkeys.
+   * * `expiration` is the desired timestamp of when to automatically terminate the watch, in microseconds. If this value is less than `network.rpc.timeout_ms` milliseconds in the future, this function will return an error immediately.
+   * * `count` is the number of times the watch will be sent, maximum. A zero value here is equivalent to a cancellation.
+   *
+   * Returns a timestamp of when the watch will expire. All watches are guaranteed to expire at some point in the future,
+   * and the returned timestamp will be no later than the requested expiration, but -may- be before the requested expiration.
+   * If the returned timestamp is zero it indicates that the watch creation or update has failed. In the case of a faild update, the watch is considered cancelled.
+   *
+   * DHT watches are accepted with the following conditions:
+   * * First-come first-served basis for arbitrary unauthenticated readers, up to network.dht.public_watch_limit per record
+   * * If a member (either the owner or a SMPL schema member) has opened the key for writing (even if no writing is performed) then the watch will be signed and guaranteed network.dht.member_watch_limit per writer
+   *
+   * Members can be specified via the SMPL schema and do not need to allocate writable subkeys in order to offer a member watch capability.
+   */
+  watchDhtValues(key: string, subkeys?: ValueSubkeyRangeSet | null, expiration?: string | null, count?: number | null): Promise<string>;
+  /**
+   * Cancels a watch early
+   *
+   * This is a convenience function that cancels watching all subkeys in a range. The subkeys specified here
+   * are subtracted from the watched subkey range. If no range is specified, this is equivalent to cancelling the entire range of subkeys.
+   * Only the subkey range is changed, the expiration and count remain the same.
+   * If no subkeys remain, the watch is entirely cancelled and will receive no more updates.
+   *
+   * Returns true if there is any remaining watch for this record
+   * Returns false if the entire watch has been cancelled
+   */
+  cancelDhtWatch(key: string, subkeys?: ValueSubkeyRangeSet | null): Promise<boolean>;
+  /**
+   * Inspects a DHT record for subkey state.
+   * This is useful for checking if you should push new subkeys to the network, or retrieve the current state of a record from the network
+   * to see what needs updating locally.
+   *
+   * * `key` is the record key to watch. it must first be opened for reading or writing.
+   * * `subkeys` is the the range of subkeys to inspect. The range must not exceed 512 discrete non-overlapping or adjacent subranges.
+   *    If no range is specified, this is equivalent to inspecting the entire range of subkeys. In total, the list of subkeys returned will be truncated at 512 elements.
+   * * `scope` is what kind of range the inspection has:
+   *
+   *   - DHTReportScope::Local
+   *     Results will be only for a locally stored record.
+   *     Useful for seeing what subkeys you have locally and which ones have not been retrieved
+   *
+   *   - DHTReportScope::SyncGet
+   *     Return the local sequence numbers and the network sequence numbers with GetValue fanout parameters
+   *     Provides an independent view of both the local sequence numbers and the network sequence numbers for nodes that
+   *     would be reached as if the local copy did not exist locally.
+   *     Useful for determining if the current local copy should be updated from the network.
+   *
+   *   - DHTReportScope::SyncSet
+   *     Return the local sequence numbers and the network sequence numbers with SetValue fanout parameters
+   *     Provides an independent view of both the local sequence numbers and the network sequence numbers for nodes that
+   *     would be reached as if the local copy did not exist locally.
+   *     Useful for determining if the unchanged local copy should be pushed to the network.
+   *
+   *   - DHTReportScope::UpdateGet
+   *     Return the local sequence numbers and the network sequence numbers with GetValue fanout parameters
+   *     Provides an view of both the local sequence numbers and the network sequence numbers for nodes that
+   *     would be reached as if a GetValue operation were being performed, including accepting newer values from the network.
+   *     Useful for determining which subkeys would change with a GetValue operation
+   *
+   *   - DHTReportScope::UpdateSet
+   *     Return the local sequence numbers and the network sequence numbers with SetValue fanout parameters
+   *     Provides an view of both the local sequence numbers and the network sequence numbers for nodes that
+   *     would be reached as if a SetValue operation were being performed, including accepting newer values from the network.
+   *     This simulates a SetValue with the initial sequence number incremented by 1, like a real SetValue would when updating.
+   *     Useful for determine which subkeys would change with an SetValue operation
+   *
+   * Returns a DHTRecordReport with the subkey ranges that were returned that overlapped the schema, and sequence numbers for each of the subkeys in the range.
+   */
+  inspectDhtRecord(key: string, subkeys?: ValueSubkeyRangeSet | null, scope?: DHTReportScope | null): Promise<DHTRecordReport>;
 }
-/**
-*/
 export class VeilidTableDB {
   free(): void;
-/**
-* If the column count is greater than an existing TableDB's column count,
-* the database will be upgraded to add the missing columns.
-* @param {string} tableName
-* @param {number} columnCount
-*/
+  /**
+   * If the column count is greater than an existing TableDB's column count,
+   * the database will be upgraded to add the missing columns.
+   */
   constructor(tableName: string, columnCount: number);
-/**
-* Get or create the TableDB database table.
-* This is called automatically when performing actions on the TableDB.
-* @returns {Promise<void>}
-*/
+  /**
+   * Get or create the TableDB database table.
+   * This is called automatically when performing actions on the TableDB.
+   */
   openTable(): Promise<void>;
-/**
-* Delete this TableDB.
-* @returns {Promise<boolean>}
-*/
+  /**
+   * Delete this TableDB.
+   */
   deleteTable(): Promise<boolean>;
-/**
-* Read a key from a column in the TableDB immediately.
-* @param {number} columnId
-* @param {Uint8Array} key
-* @returns {Promise<Uint8Array | undefined>}
-*/
+  /**
+   * Read a key from a column in the TableDB immediately.
+   */
   load(columnId: number, key: Uint8Array): Promise<Uint8Array | undefined>;
-/**
-* Store a key with a value in a column in the TableDB.
-* Performs a single transaction immediately.
-* @param {number} columnId
-* @param {Uint8Array} key
-* @param {Uint8Array} value
-* @returns {Promise<void>}
-*/
+  /**
+   * Store a key with a value in a column in the TableDB.
+   * Performs a single transaction immediately.
+   */
   store(columnId: number, key: Uint8Array, value: Uint8Array): Promise<void>;
-/**
-* Delete key with from a column in the TableDB.
-* @param {number} columnId
-* @param {Uint8Array} key
-* @returns {Promise<Uint8Array | undefined>}
-*/
+  /**
+   * Delete key with from a column in the TableDB.
+   */
   delete(columnId: number, key: Uint8Array): Promise<Uint8Array | undefined>;
-/**
-* Get the list of keys in a column of the TableDB.
-*
-* Returns an array of Uint8Array keys.
-* @param {number} columnId
-* @returns {Promise<Uint8Array[]>}
-*/
+  /**
+   * Get the list of keys in a column of the TableDB.
+   *
+   * Returns an array of Uint8Array keys.
+   */
   getKeys(columnId: number): Promise<Uint8Array[]>;
-/**
-* Start a TableDB write transaction.
-* The transaction object must be committed or rolled back before dropping.
-* @returns {Promise<VeilidTableDBTransaction>}
-*/
+  /**
+   * Start a TableDB write transaction.
+   * The transaction object must be committed or rolled back before dropping.
+   */
   createTransaction(): Promise<VeilidTableDBTransaction>;
 }
-/**
-*/
 export class VeilidTableDBTransaction {
   free(): void;
-/**
-* Don't use this constructor directly.
-* Use `.createTransaction()` on an instance of `VeilidTableDB` instead.
-* @deprecated
-*/
+  /**
+   * Don't use this constructor directly.
+   * Use `.createTransaction()` on an instance of `VeilidTableDB` instead.
+   * @deprecated
+   */
   constructor();
-/**
-* Commit the transaction. Performs all actions atomically.
-* @returns {Promise<void>}
-*/
+  /**
+   * Commit the transaction. Performs all actions atomically.
+   */
   commit(): Promise<void>;
-/**
-* Rollback the transaction. Does nothing to the TableDB.
-*/
+  /**
+   * Rollback the transaction. Does nothing to the TableDB.
+   */
   rollback(): void;
-/**
-* Store a key with a value in a column in the TableDB.
-* Does not modify TableDB until `.commit()` is called.
-* @param {number} col
-* @param {Uint8Array} key
-* @param {Uint8Array} value
-*/
+  /**
+   * Store a key with a value in a column in the TableDB.
+   * Does not modify TableDB until `.commit()` is called.
+   */
   store(col: number, key: Uint8Array, value: Uint8Array): void;
-/**
-* Delete key with from a column in the TableDB
-* @param {number} col
-* @param {Uint8Array} key
-*/
+  /**
+   * Delete key with from a column in the TableDB
+   */
   deleteKey(col: number, key: Uint8Array): void;
 }
-/**
-*/
 export class veilidClient {
+  private constructor();
   free(): void;
-/**
-* @param {VeilidWASMConfig} platformConfig
-* @returns {Promise<void>}
-*/
   static initializeCore(platformConfig: VeilidWASMConfig): Promise<void>;
-/**
-* Initialize a Veilid node, with the configuration in JSON format
-*
-* Must be called only once at the start of an application
-*
-* @param {UpdateVeilidFunction} update_callback_js - called when internal state of the Veilid node changes, for example, when app-level messages are received, when private routes die and need to be reallocated, or when routing table states change
-* @param {string} json_config - called at startup to supply a JSON configuration object.
-* @param {UpdateVeilidFunction} update_callback_js
-* @param {string} json_config
-* @returns {Promise<void>}
-*/
+  /**
+   * Initialize a Veilid node, with the configuration in JSON format
+   *
+   * Must be called only once at the start of an application
+   *
+   * @param {UpdateVeilidFunction} update_callback_js - called when internal state of the Veilid node changes, for example, when app-level messages are received, when private routes die and need to be reallocated, or when routing table states change
+   * @param {string} json_config - called at startup to supply a JSON configuration object.
+   */
   static startupCore(update_callback_js: UpdateVeilidFunction, json_config: string): Promise<void>;
-/**
-* @param {string} layer
-* @param {VeilidConfigLogLevel} log_level
-*/
   static changeLogLevel(layer: string, log_level: VeilidConfigLogLevel): void;
-/**
-* @param {string} layer
-* @param {(string)[]} changes
-*/
-  static changeLogIgnore(layer: string, changes: (string)[]): void;
-/**
-* Shut down Veilid and terminate the API.
-* @returns {Promise<void>}
-*/
+  static changeLogIgnore(layer: string, changes: string[]): void;
+  /**
+   * Shut down Veilid and terminate the API.
+   */
   static shutdownCore(): Promise<void>;
-/**
-* Get a full copy of the current state of Veilid.
-* @returns {Promise<VeilidState>}
-*/
+  /**
+   * Get a full copy of the current state of Veilid.
+   */
   static getState(): Promise<VeilidState>;
-/**
-* Connect to the network.
-* @returns {Promise<void>}
-*/
+  /**
+   * Connect to the network.
+   */
   static attach(): Promise<void>;
-/**
-* Disconnect from the network.
-* @returns {Promise<void>}
-*/
+  /**
+   * Disconnect from the network.
+   */
   static detach(): Promise<void>;
-/**
-* Get the current timestamp, in string format
-* @returns {string}
-*/
+  /**
+   * Get the current timestamp, in string format
+   */
   static now(): string;
-/**
-* Execute an 'internal debug command'.
-* @param {string} command
-* @returns {Promise<string>}
-*/
+  /**
+   * Execute an 'internal debug command'.
+   */
   static debug(command: string): Promise<string>;
-/**
-* Return the cargo package version of veilid-core, in object format.
-* @returns {VeilidVersion}
-*/
+  /**
+   * Return the cargo package version of veilid-core, in object format.
+   */
   static version(): VeilidVersion;
-/**
-* Return the cargo package version of veilid-core, in string format.
-* @returns {string}
-*/
+  /**
+   * Return the cargo package version of veilid-core, in string format.
+   */
   static versionString(): string;
-/**
-* Return the default veilid configuration, in string format
-* @returns {string}
-*/
+  /**
+   * Return the default veilid configuration, in string format
+   */
   static defaultConfig(): string;
 }
-/**
-*/
 export class veilidCrypto {
+  private constructor();
   free(): void;
-/**
-* @returns {string[]}
-*/
   static validCryptoKinds(): string[];
-/**
-* @returns {string}
-*/
   static bestCryptoKind(): string;
-/**
-* @param {string} kind
-* @param {string} key
-* @param {string} secret
-* @returns {string}
-*/
   static cachedDh(kind: string, key: string, secret: string): string;
-/**
-* @param {string} kind
-* @param {string} key
-* @param {string} secret
-* @returns {string}
-*/
   static computeDh(kind: string, key: string, secret: string): string;
-/**
-* @param {string} kind
-* @param {string} key
-* @param {string} secret
-* @param {Uint8Array} domain
-* @returns {string}
-*/
   static generateSharedSecret(kind: string, key: string, secret: string, domain: Uint8Array): string;
-/**
-* @param {string} kind
-* @param {number} len
-* @returns {Uint8Array}
-*/
   static randomBytes(kind: string, len: number): Uint8Array;
-/**
-* @param {string} kind
-* @returns {number}
-*/
   static defaultSaltLength(kind: string): number;
-/**
-* @param {string} kind
-* @param {Uint8Array} password
-* @param {Uint8Array} salt
-* @returns {string}
-*/
   static hashPassword(kind: string, password: Uint8Array, salt: Uint8Array): string;
-/**
-* @param {string} kind
-* @param {Uint8Array} password
-* @param {string} password_hash
-* @returns {boolean}
-*/
   static verifyPassword(kind: string, password: Uint8Array, password_hash: string): boolean;
-/**
-* @param {string} kind
-* @param {Uint8Array} password
-* @param {Uint8Array} salt
-* @returns {string}
-*/
   static deriveSharedSecret(kind: string, password: Uint8Array, salt: Uint8Array): string;
-/**
-* @param {string} kind
-* @returns {string}
-*/
   static randomNonce(kind: string): string;
-/**
-* @param {string} kind
-* @returns {string}
-*/
   static randomSharedSecret(kind: string): string;
-/**
-* @param {string[]} node_ids
-* @param {Uint8Array} data
-* @param {string[]} signatures
-* @returns {string[] | undefined}
-*/
   static verifySignatures(node_ids: string[], data: Uint8Array, signatures: string[]): string[] | undefined;
-/**
-* @param {Uint8Array} data
-* @param {string[]} key_pairs
-* @returns {string[]}
-*/
   static generateSignatures(data: Uint8Array, key_pairs: string[]): string[];
-/**
-* @param {string} kind
-* @returns {string}
-*/
   static generateKeyPair(kind: string): string;
-/**
-* @param {string} kind
-* @param {Uint8Array} data
-* @returns {string}
-*/
   static generateHash(kind: string, data: Uint8Array): string;
-/**
-* @param {string} kind
-* @param {string} key
-* @param {string} secret
-* @returns {boolean}
-*/
   static validateKeyPair(kind: string, key: string, secret: string): boolean;
-/**
-* @param {string} kind
-* @param {Uint8Array} data
-* @param {string} hash
-* @returns {boolean}
-*/
   static validateHash(kind: string, data: Uint8Array, hash: string): boolean;
-/**
-* @param {string} kind
-* @param {string} key1
-* @param {string} key2
-* @returns {string}
-*/
   static distance(kind: string, key1: string, key2: string): string;
-/**
-* @param {string} kind
-* @param {string} key
-* @param {string} secret
-* @param {Uint8Array} data
-* @returns {string}
-*/
   static sign(kind: string, key: string, secret: string, data: Uint8Array): string;
-/**
-* @param {string} kind
-* @param {string} key
-* @param {Uint8Array} data
-* @param {string} signature
-* @returns {boolean}
-*/
   static verify(kind: string, key: string, data: Uint8Array, signature: string): boolean;
-/**
-* @param {string} kind
-* @returns {number}
-*/
   static aeadOverhead(kind: string): number;
-/**
-* @param {string} kind
-* @param {Uint8Array} body
-* @param {string} nonce
-* @param {string} shared_secret
-* @param {Uint8Array | undefined} [associated_data]
-* @returns {Uint8Array}
-*/
-  static decryptAead(kind: string, body: Uint8Array, nonce: string, shared_secret: string, associated_data?: Uint8Array): Uint8Array;
-/**
-* @param {string} kind
-* @param {Uint8Array} body
-* @param {string} nonce
-* @param {string} shared_secret
-* @param {Uint8Array | undefined} [associated_data]
-* @returns {Uint8Array}
-*/
-  static encryptAead(kind: string, body: Uint8Array, nonce: string, shared_secret: string, associated_data?: Uint8Array): Uint8Array;
-/**
-* @param {string} kind
-* @param {Uint8Array} body
-* @param {string} nonce
-* @param {string} shared_secret
-* @returns {Uint8Array}
-*/
+  static decryptAead(kind: string, body: Uint8Array, nonce: string, shared_secret: string, associated_data?: Uint8Array | null): Uint8Array;
+  static encryptAead(kind: string, body: Uint8Array, nonce: string, shared_secret: string, associated_data?: Uint8Array | null): Uint8Array;
   static cryptNoAuth(kind: string, body: Uint8Array, nonce: string, shared_secret: string): Uint8Array;
-/**
-* Length of a crypto key in bytes
-*/
+  /**
+   * Length of a crypto key in bytes
+   */
   static readonly CRYPTO_KEY_LENGTH: number;
-/**
-* Length of a crypto key in bytes after encoding to base64url
-*/
+  /**
+   * Length of a crypto key in bytes after encoding to base64url
+   */
   static readonly CRYPTO_KEY_LENGTH_ENCODED: number;
-/**
-* Length of a hash digest in bytes
-*/
+  /**
+   * Length of a hash digest in bytes
+   */
   static readonly HASH_DIGEST_LENGTH: number;
-/**
-* Length of a hash digest in bytes after encoding to base64url
-*/
+  /**
+   * Length of a hash digest in bytes after encoding to base64url
+   */
   static readonly HASH_DIGEST_LENGTH_ENCODED: number;
-/**
-* Length of a nonce in bytes
-*/
+  /**
+   * Length of a nonce in bytes
+   */
   static readonly NONCE_LENGTH: number;
-/**
-* Length of a nonce in bytes after encoding to base64url
-*/
+  /**
+   * Length of a nonce in bytes after encoding to base64url
+   */
   static readonly NONCE_LENGTH_ENCODED: number;
-/**
-* Length of a crypto key in bytes
-*/
+  /**
+   * Length of a crypto key in bytes
+   */
   static readonly PUBLIC_KEY_LENGTH: number;
-/**
-* Length of a crypto key in bytes after encoding to base64url
-*/
+  /**
+   * Length of a crypto key in bytes after encoding to base64url
+   */
   static readonly PUBLIC_KEY_LENGTH_ENCODED: number;
-/**
-* Length of a route id in bytes
-*/
+  /**
+   * Length of a route id in bytes
+   */
   static readonly ROUTE_ID_LENGTH: number;
-/**
-* Length of a route id in bytes after encoding to base64url
-*/
+  /**
+   * Length of a route id in bytes after encoding to base64url
+   */
   static readonly ROUTE_ID_LENGTH_ENCODED: number;
-/**
-* Length of a secret key in bytes
-*/
+  /**
+   * Length of a secret key in bytes
+   */
   static readonly SECRET_KEY_LENGTH: number;
-/**
-* Length of a secret key in bytes after encoding to base64url
-*/
+  /**
+   * Length of a secret key in bytes after encoding to base64url
+   */
   static readonly SECRET_KEY_LENGTH_ENCODED: number;
-/**
-* Length of a shared secret in bytes
-*/
+  /**
+   * Length of a shared secret in bytes
+   */
   static readonly SHARED_SECRET_LENGTH: number;
-/**
-* Length of a shared secret in bytes after encoding to base64url
-*/
+  /**
+   * Length of a shared secret in bytes after encoding to base64url
+   */
   static readonly SHARED_SECRET_LENGTH_ENCODED: number;
-/**
-* Length of a signature in bytes
-*/
+  /**
+   * Length of a signature in bytes
+   */
   static readonly SIGNATURE_LENGTH: number;
-/**
-* Length of a signature in bytes after encoding to base64url
-*/
+  /**
+   * Length of a signature in bytes after encoding to base64url
+   */
   static readonly SIGNATURE_LENGTH_ENCODED: number;
 }
 
@@ -1677,163 +1087,165 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
   readonly memory: WebAssembly.Memory;
+  readonly initialize_veilid_wasm: () => void;
+  readonly initialize_veilid_core: (a: number, b: number) => void;
+  readonly change_log_level: (a: number, b: number, c: number, d: number) => void;
+  readonly change_log_ignore: (a: number, b: number, c: number, d: number) => void;
+  readonly startup_veilid_core: (a: any, b: number, c: number) => any;
+  readonly get_veilid_state: () => any;
+  readonly attach: () => any;
+  readonly detach: () => any;
+  readonly shutdown_veilid_core: () => any;
+  readonly routing_context: () => any;
+  readonly release_routing_context: (a: number) => number;
+  readonly routing_context_with_default_safety: (a: number) => number;
+  readonly routing_context_with_safety: (a: number, b: number, c: number) => number;
+  readonly routing_context_with_sequencing: (a: number, b: number, c: number) => number;
+  readonly routing_context_safety: (a: number) => any;
+  readonly routing_context_app_call: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly routing_context_app_message: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly routing_context_create_dht_record: (a: number, b: number, c: number, d: number, e: number, f: number) => any;
+  readonly routing_context_open_dht_record: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly routing_context_close_dht_record: (a: number, b: number, c: number) => any;
+  readonly routing_context_delete_dht_record: (a: number, b: number, c: number) => any;
+  readonly routing_context_get_dht_value: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly routing_context_set_dht_value: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => any;
+  readonly routing_context_watch_dht_values: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => any;
+  readonly routing_context_cancel_dht_watch: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly routing_context_inspect_dht_record: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
+  readonly new_private_route: () => any;
+  readonly new_custom_private_route: (a: number, b: number, c: number, d: number) => any;
+  readonly import_remote_private_route: (a: number, b: number) => any;
+  readonly release_private_route: (a: number, b: number) => any;
+  readonly app_call_reply: (a: number, b: number, c: number, d: number) => any;
+  readonly open_table_db: (a: number, b: number, c: number) => any;
+  readonly release_table_db: (a: number) => number;
+  readonly delete_table_db: (a: number, b: number) => any;
+  readonly table_db_get_column_count: (a: number) => number;
+  readonly table_db_get_keys: (a: number, b: number) => any;
+  readonly table_db_transact: (a: number) => number;
+  readonly release_table_db_transaction: (a: number) => number;
+  readonly table_db_transaction_commit: (a: number) => any;
+  readonly table_db_transaction_rollback: (a: number) => any;
+  readonly table_db_transaction_store: (a: number, b: number, c: number, d: number, e: number, f: number) => any;
+  readonly table_db_transaction_delete: (a: number, b: number, c: number, d: number) => any;
+  readonly table_db_store: (a: number, b: number, c: number, d: number, e: number, f: number) => any;
+  readonly table_db_load: (a: number, b: number, c: number, d: number) => any;
+  readonly table_db_delete: (a: number, b: number, c: number, d: number) => any;
+  readonly valid_crypto_kinds: () => [number, number];
+  readonly best_crypto_kind: () => number;
+  readonly verify_signatures: (a: number, b: number, c: number, d: number, e: number, f: number) => any;
+  readonly generate_signatures: (a: number, b: number, c: number, d: number) => any;
+  readonly generate_key_pair: (a: number) => any;
+  readonly crypto_cached_dh: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly crypto_compute_dh: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly crypto_generate_shared_secret: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
+  readonly crypto_random_bytes: (a: number, b: number) => any;
+  readonly crypto_default_salt_length: (a: number) => any;
+  readonly crypto_hash_password: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly crypto_verify_password: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly crypto_derive_shared_secret: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly crypto_random_nonce: (a: number) => any;
+  readonly crypto_random_shared_secret: (a: number) => any;
+  readonly crypto_generate_key_pair: (a: number) => any;
+  readonly crypto_generate_hash: (a: number, b: number, c: number) => any;
+  readonly crypto_validate_key_pair: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly crypto_validate_hash: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly crypto_distance: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly crypto_sign: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
+  readonly crypto_verify: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
+  readonly crypto_aead_overhead: (a: number) => any;
+  readonly crypto_decrypt_aead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => any;
+  readonly crypto_encrypt_aead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => any;
+  readonly crypto_crypt_no_auth: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
+  readonly now: () => [number, number];
+  readonly debug: (a: number, b: number) => any;
+  readonly veilid_version_string: () => [number, number];
+  readonly veilid_version: () => any;
+  readonly default_veilid_config: () => [number, number];
   readonly __wbg_veilidclient_free: (a: number, b: number) => void;
-  readonly veilidclient_initializeCore: (a: number) => number;
-  readonly veilidclient_startupCore: (a: number, b: number, c: number) => number;
-  readonly veilidclient_changeLogLevel: (a: number, b: number, c: number) => void;
+  readonly veilidclient_initializeCore: (a: any) => any;
+  readonly veilidclient_startupCore: (a: any, b: number, c: number) => any;
+  readonly veilidclient_changeLogLevel: (a: number, b: number, c: any) => void;
   readonly veilidclient_changeLogIgnore: (a: number, b: number, c: number, d: number) => void;
-  readonly veilidclient_shutdownCore: () => number;
-  readonly veilidclient_getState: () => number;
-  readonly veilidclient_attach: () => number;
-  readonly veilidclient_detach: () => number;
-  readonly veilidclient_debug: (a: number, b: number) => number;
-  readonly veilidclient_version: () => number;
+  readonly veilidclient_shutdownCore: () => any;
+  readonly veilidclient_getState: () => any;
+  readonly veilidclient_attach: () => any;
+  readonly veilidclient_detach: () => any;
+  readonly veilidclient_now: () => [number, number];
+  readonly veilidclient_debug: (a: number, b: number) => any;
+  readonly veilidclient_version: () => any;
+  readonly veilidclient_versionString: () => [number, number];
+  readonly veilidclient_defaultConfig: () => [number, number];
   readonly __wbg_veilidcrypto_free: (a: number, b: number) => void;
-  readonly veilidcrypto_validCryptoKinds: () => number;
-  readonly veilidcrypto_bestCryptoKind: (a: number) => void;
-  readonly veilidcrypto_cachedDh: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-  readonly veilidcrypto_computeDh: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-  readonly veilidcrypto_generateSharedSecret: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
-  readonly veilidcrypto_randomBytes: (a: number, b: number, c: number, d: number) => void;
-  readonly veilidcrypto_defaultSaltLength: (a: number, b: number, c: number) => void;
-  readonly veilidcrypto_hashPassword: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-  readonly veilidcrypto_verifyPassword: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-  readonly veilidcrypto_deriveSharedSecret: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-  readonly veilidcrypto_randomNonce: (a: number, b: number, c: number) => void;
-  readonly veilidcrypto_randomSharedSecret: (a: number, b: number, c: number) => void;
-  readonly veilidcrypto_verifySignatures: (a: number, b: number, c: number, d: number, e: number) => void;
-  readonly veilidcrypto_generateSignatures: (a: number, b: number, c: number, d: number) => void;
-  readonly veilidcrypto_generateKeyPair: (a: number, b: number, c: number) => void;
-  readonly veilidcrypto_generateHash: (a: number, b: number, c: number, d: number, e: number) => void;
-  readonly veilidcrypto_validateKeyPair: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-  readonly veilidcrypto_validateHash: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-  readonly veilidcrypto_distance: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-  readonly veilidcrypto_sign: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
-  readonly veilidcrypto_verify: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
-  readonly veilidcrypto_aeadOverhead: (a: number, b: number, c: number) => void;
-  readonly veilidcrypto_decryptAead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => void;
-  readonly veilidcrypto_encryptAead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => void;
-  readonly veilidcrypto_cryptNoAuth: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
+  readonly veilidcrypto_validCryptoKinds: () => any;
+  readonly veilidcrypto_bestCryptoKind: () => [number, number];
+  readonly veilidcrypto_cachedDh: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+  readonly veilidcrypto_computeDh: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+  readonly veilidcrypto_generateSharedSecret: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number, number];
+  readonly veilidcrypto_randomBytes: (a: number, b: number, c: number) => [number, number, number, number];
+  readonly veilidcrypto_defaultSaltLength: (a: number, b: number) => [number, number, number];
+  readonly veilidcrypto_hashPassword: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+  readonly veilidcrypto_verifyPassword: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
+  readonly veilidcrypto_deriveSharedSecret: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+  readonly veilidcrypto_randomNonce: (a: number, b: number) => [number, number, number, number];
+  readonly veilidcrypto_randomSharedSecret: (a: number, b: number) => [number, number, number, number];
+  readonly veilidcrypto_verifySignatures: (a: any, b: number, c: number, d: any) => [number, number, number];
+  readonly veilidcrypto_generateSignatures: (a: number, b: number, c: any) => [number, number, number];
+  readonly veilidcrypto_generateKeyPair: (a: number, b: number) => [number, number, number, number];
+  readonly veilidcrypto_generateHash: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+  readonly veilidcrypto_validateKeyPair: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
+  readonly veilidcrypto_validateHash: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
+  readonly veilidcrypto_distance: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+  readonly veilidcrypto_sign: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number, number];
+  readonly veilidcrypto_verify: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
+  readonly veilidcrypto_aeadOverhead: (a: number, b: number) => [number, number, number];
+  readonly veilidcrypto_decryptAead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number, number];
+  readonly veilidcrypto_encryptAead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number, number];
+  readonly veilidcrypto_cryptNoAuth: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number, number];
   readonly veilidcrypto_CRYPTO_KEY_LENGTH: () => number;
   readonly veilidcrypto_CRYPTO_KEY_LENGTH_ENCODED: () => number;
   readonly veilidcrypto_NONCE_LENGTH: () => number;
   readonly veilidcrypto_SIGNATURE_LENGTH: () => number;
   readonly veilidcrypto_SIGNATURE_LENGTH_ENCODED: () => number;
   readonly __wbg_veilidroutingcontext_free: (a: number, b: number) => void;
-  readonly veilidroutingcontext_create: (a: number) => void;
-  readonly veilidroutingcontext_newPrivateRoute: () => number;
-  readonly veilidroutingcontext_importRemotePrivateRoute: (a: number, b: number, c: number, d: number) => void;
-  readonly veilidroutingcontext_newCustomPrivateRoute: (a: number, b: number) => number;
-  readonly veilidroutingcontext_releasePrivateRoute: (a: number, b: number, c: number) => void;
-  readonly veilidroutingcontext_appCallReply: (a: number, b: number, c: number, d: number) => number;
-  readonly veilidroutingcontext_withDefaultSafety: (a: number, b: number) => void;
-  readonly veilidroutingcontext_withSafety: (a: number, b: number, c: number) => void;
-  readonly veilidroutingcontext_withSequencing: (a: number, b: number, c: number) => void;
-  readonly veilidroutingcontext_safety: (a: number, b: number) => void;
-  readonly veilidroutingcontext_appMessage: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly veilidroutingcontext_appCall: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly veilidroutingcontext_createDhtRecord: (a: number, b: number, c: number, d: number) => number;
-  readonly veilidroutingcontext_openDhtRecord: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly veilidroutingcontext_closeDhtRecord: (a: number, b: number, c: number) => number;
-  readonly veilidroutingcontext_deleteDhtRecord: (a: number, b: number, c: number) => number;
-  readonly veilidroutingcontext_getDhtValue: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly veilidroutingcontext_setDhtValue: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
-  readonly veilidroutingcontext_watchDhtValues: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
-  readonly veilidroutingcontext_cancelDhtWatch: (a: number, b: number, c: number, d: number) => number;
-  readonly veilidroutingcontext_inspectDhtRecord: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly veilidroutingcontext_create: () => [number, number, number];
+  readonly veilidroutingcontext_newPrivateRoute: () => any;
+  readonly veilidroutingcontext_importRemotePrivateRoute: (a: number, b: number, c: number) => [number, number, number];
+  readonly veilidroutingcontext_newCustomPrivateRoute: (a: any, b: any) => any;
+  readonly veilidroutingcontext_releasePrivateRoute: (a: number, b: number) => [number, number];
+  readonly veilidroutingcontext_appCallReply: (a: number, b: number, c: number, d: number) => any;
+  readonly veilidroutingcontext_withDefaultSafety: (a: number) => [number, number, number];
+  readonly veilidroutingcontext_withSafety: (a: number, b: any) => [number, number, number];
+  readonly veilidroutingcontext_withSequencing: (a: number, b: any) => [number, number, number];
+  readonly veilidroutingcontext_safety: (a: number) => [number, number, number];
+  readonly veilidroutingcontext_appMessage: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly veilidroutingcontext_appCall: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly veilidroutingcontext_getDhtRecordKey: (a: number, b: any, c: number, d: number, e: number, f: number) => any;
+  readonly veilidroutingcontext_createDhtRecord: (a: number, b: any, c: number, d: number, e: number, f: number) => any;
+  readonly veilidroutingcontext_openDhtRecord: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly veilidroutingcontext_closeDhtRecord: (a: number, b: number, c: number) => any;
+  readonly veilidroutingcontext_deleteDhtRecord: (a: number, b: number, c: number) => any;
+  readonly veilidroutingcontext_getDhtValue: (a: number, b: number, c: number, d: number, e: number) => any;
+  readonly veilidroutingcontext_setDhtValue: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => any;
+  readonly veilidroutingcontext_watchDhtValues: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
+  readonly veilidroutingcontext_cancelDhtWatch: (a: number, b: number, c: number, d: number) => any;
+  readonly veilidroutingcontext_inspectDhtRecord: (a: number, b: number, c: number, d: number, e: number) => any;
   readonly __wbg_veilidtabledb_free: (a: number, b: number) => void;
   readonly veilidtabledb_new: (a: number, b: number, c: number) => number;
-  readonly veilidtabledb_openTable: (a: number) => number;
-  readonly veilidtabledb_deleteTable: (a: number) => number;
-  readonly veilidtabledb_load: (a: number, b: number, c: number, d: number) => number;
-  readonly veilidtabledb_store: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
-  readonly veilidtabledb_delete: (a: number, b: number, c: number, d: number) => number;
-  readonly veilidtabledb_getKeys: (a: number, b: number) => number;
-  readonly veilidtabledb_createTransaction: (a: number) => number;
+  readonly veilidtabledb_openTable: (a: number) => any;
+  readonly veilidtabledb_deleteTable: (a: number) => any;
+  readonly veilidtabledb_load: (a: number, b: number, c: number, d: number) => any;
+  readonly veilidtabledb_store: (a: number, b: number, c: number, d: number, e: number, f: number) => any;
+  readonly veilidtabledb_delete: (a: number, b: number, c: number, d: number) => any;
+  readonly veilidtabledb_getKeys: (a: number, b: number) => any;
+  readonly veilidtabledb_createTransaction: (a: number) => any;
   readonly __wbg_veilidtabledbtransaction_free: (a: number, b: number) => void;
   readonly veilidtabledbtransaction_new: () => number;
-  readonly veilidtabledbtransaction_commit: (a: number) => number;
-  readonly veilidtabledbtransaction_rollback: (a: number, b: number) => void;
-  readonly veilidtabledbtransaction_store: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
-  readonly veilidtabledbtransaction_deleteKey: (a: number, b: number, c: number, d: number, e: number) => void;
-  readonly initialize_veilid_wasm: () => void;
-  readonly initialize_veilid_core: (a: number, b: number) => void;
-  readonly change_log_level: (a: number, b: number, c: number, d: number) => void;
-  readonly change_log_ignore: (a: number, b: number, c: number, d: number) => void;
-  readonly startup_veilid_core: (a: number, b: number, c: number) => number;
-  readonly get_veilid_state: () => number;
-  readonly attach: () => number;
-  readonly detach: () => number;
-  readonly shutdown_veilid_core: () => number;
-  readonly routing_context: () => number;
-  readonly release_routing_context: (a: number) => number;
-  readonly routing_context_with_default_safety: (a: number) => number;
-  readonly routing_context_with_safety: (a: number, b: number, c: number) => number;
-  readonly routing_context_with_sequencing: (a: number, b: number, c: number) => number;
-  readonly routing_context_safety: (a: number) => number;
-  readonly routing_context_app_call: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly routing_context_app_message: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly routing_context_create_dht_record: (a: number, b: number, c: number, d: number) => number;
-  readonly routing_context_open_dht_record: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly routing_context_close_dht_record: (a: number, b: number, c: number) => number;
-  readonly routing_context_delete_dht_record: (a: number, b: number, c: number) => number;
-  readonly routing_context_get_dht_value: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly routing_context_set_dht_value: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
-  readonly routing_context_watch_dht_values: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
-  readonly routing_context_cancel_dht_watch: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly routing_context_inspect_dht_record: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
-  readonly new_private_route: () => number;
-  readonly new_custom_private_route: (a: number, b: number, c: number, d: number) => number;
-  readonly import_remote_private_route: (a: number, b: number) => number;
-  readonly release_private_route: (a: number, b: number) => number;
-  readonly app_call_reply: (a: number, b: number, c: number, d: number) => number;
-  readonly open_table_db: (a: number, b: number, c: number) => number;
-  readonly release_table_db: (a: number) => number;
-  readonly delete_table_db: (a: number, b: number) => number;
-  readonly table_db_get_column_count: (a: number) => number;
-  readonly table_db_get_keys: (a: number, b: number) => number;
-  readonly table_db_transact: (a: number) => number;
-  readonly release_table_db_transaction: (a: number) => number;
-  readonly table_db_transaction_commit: (a: number) => number;
-  readonly table_db_transaction_rollback: (a: number) => number;
-  readonly table_db_transaction_store: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
-  readonly table_db_transaction_delete: (a: number, b: number, c: number, d: number) => number;
-  readonly table_db_store: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
-  readonly table_db_load: (a: number, b: number, c: number, d: number) => number;
-  readonly table_db_delete: (a: number, b: number, c: number, d: number) => number;
-  readonly valid_crypto_kinds: (a: number) => void;
-  readonly best_crypto_kind: () => number;
-  readonly verify_signatures: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
-  readonly generate_signatures: (a: number, b: number, c: number, d: number) => number;
-  readonly generate_key_pair: (a: number) => number;
-  readonly crypto_cached_dh: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_compute_dh: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_generate_shared_secret: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
-  readonly crypto_random_bytes: (a: number, b: number) => number;
-  readonly crypto_default_salt_length: (a: number) => number;
-  readonly crypto_hash_password: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_verify_password: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_derive_shared_secret: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_random_nonce: (a: number) => number;
-  readonly crypto_random_shared_secret: (a: number) => number;
-  readonly crypto_generate_key_pair: (a: number) => number;
-  readonly crypto_generate_hash: (a: number, b: number, c: number) => number;
-  readonly crypto_validate_key_pair: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_validate_hash: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_distance: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly crypto_sign: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
-  readonly crypto_verify: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
-  readonly crypto_aead_overhead: (a: number) => number;
-  readonly crypto_decrypt_aead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => number;
-  readonly crypto_encrypt_aead: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => number;
-  readonly crypto_crypt_no_auth: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
-  readonly now: (a: number) => void;
-  readonly debug: (a: number, b: number) => number;
-  readonly veilid_version_string: (a: number) => void;
-  readonly veilid_version: () => number;
-  readonly default_veilid_config: (a: number) => void;
-  readonly veilidclient_versionString: (a: number) => void;
-  readonly veilidclient_defaultConfig: (a: number) => void;
+  readonly veilidtabledbtransaction_commit: (a: number) => any;
+  readonly veilidtabledbtransaction_rollback: (a: number) => [number, number];
+  readonly veilidtabledbtransaction_store: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+  readonly veilidtabledbtransaction_deleteKey: (a: number, b: number, c: number, d: number) => [number, number];
   readonly veilidcrypto_HASH_DIGEST_LENGTH: () => number;
   readonly veilidcrypto_HASH_DIGEST_LENGTH_ENCODED: () => number;
   readonly veilidcrypto_NONCE_LENGTH_ENCODED: () => number;
@@ -1845,22 +1257,24 @@ export interface InitOutput {
   readonly veilidcrypto_SECRET_KEY_LENGTH_ENCODED: () => number;
   readonly veilidcrypto_SHARED_SECRET_LENGTH: () => number;
   readonly veilidcrypto_SHARED_SECRET_LENGTH_ENCODED: () => number;
-  readonly veilidroutingcontext_new: (a: number) => void;
-  readonly veilidclient_now: (a: number) => void;
+  readonly veilidroutingcontext_new: () => [number, number, number];
   readonly main_rs: () => void;
   readonly __wbindgen_malloc: (a: number, b: number) => number;
   readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
-  readonly __wbindgen_export_2: WebAssembly.Table;
-  readonly _dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h2c11978c4d44eade: (a: number, b: number, c: number) => void;
-  readonly _dyn_core__ops__function__FnMut_____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h91a0a414ec5b53e0: (a: number, b: number) => void;
-  readonly _dyn_core__ops__function__FnMut___A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h5ea3891ea0632ec7: (a: number, b: number, c: number) => void;
-  readonly _dyn_core__ops__function__FnMut_____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h8d58d6e58ff0eab7: (a: number, b: number) => void;
-  readonly _dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h08fc2154511c9f48: (a: number, b: number, c: number) => void;
-  readonly _dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__hdc690632a16329a4: (a: number, b: number, c: number) => void;
-  readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
-  readonly __wbindgen_free: (a: number, b: number, c: number) => void;
   readonly __wbindgen_exn_store: (a: number) => void;
-  readonly wasm_bindgen__convert__closures__invoke2_mut__h3b4e72c7a4df9ad5: (a: number, b: number, c: number, d: number) => void;
+  readonly __externref_table_alloc: () => number;
+  readonly __wbindgen_export_4: WebAssembly.Table;
+  readonly __wbindgen_free: (a: number, b: number, c: number) => void;
+  readonly __wbindgen_export_6: WebAssembly.Table;
+  readonly __externref_table_dealloc: (a: number) => void;
+  readonly closure1470_externref_shim: (a: number, b: number, c: any) => void;
+  readonly _dyn_core__ops__function__FnMut_____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h66ce1fa6bc42e55c: (a: number, b: number) => void;
+  readonly closure3251_externref_shim: (a: number, b: number, c: any) => void;
+  readonly _dyn_core__ops__function__FnMut_____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h631b07710fba1866: (a: number, b: number) => void;
+  readonly closure3305_externref_shim: (a: number, b: number, c: any) => void;
+  readonly closure3321_externref_shim: (a: number, b: number, c: any) => void;
+  readonly closure3676_externref_shim: (a: number, b: number, c: any, d: any) => void;
+  readonly __wbindgen_start: () => void;
 }
 
 export type SyncInitInput = BufferSource | WebAssembly.Module;
