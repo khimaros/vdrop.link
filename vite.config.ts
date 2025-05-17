@@ -8,6 +8,9 @@ const workspaceRoot = searchForWorkspaceRoot(process.cwd());
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  optimizeDeps: {
+    exclude: ['@bmv437/veilid-wasm']
+  },
   plugins: [react(), wasm()],
   server: {
     fs: {

@@ -1,4 +1,4 @@
-import { VeilidConfigInner, VeilidWASMConfig } from './veilid-core';
+import { veilidClient, VeilidConfig, VeilidWASMConfig } from './veilid-core';
 export interface VeilidConfigOptions {
   namespace: string;
   password: string;
@@ -22,13 +22,13 @@ export const veildCoreInitConfig: VeilidWASMConfig = {
 };
 
 export function getVeilidCoreStartupConfig(options: VeilidConfigOptions) {
-  const config: VeilidConfigInner = {
+  const defaultConfig = veilidClient.defaultConfig();
+  const config: VeilidConfig = {
+    ...defaultConfig,
     program_name: 'vdrop.link',
     namespace: options.namespace,
-    capabilities: {
-      disable: [],
-    },
     protected_store: {
+      ...defaultConfig.protected_store,
       allow_insecure_fallback: true,
       always_use_insecure_storage: true,
       directory: '',
@@ -45,6 +45,7 @@ export function getVeilidCoreStartupConfig(options: VeilidConfigOptions) {
       delete: false,
     },
     network: {
+      ...defaultConfig.network,
       connection_initial_timeout_ms: 2000,
       connection_inactivity_timeout_ms: 60000,
       max_connections_per_ip4: 32,
@@ -56,6 +57,7 @@ export function getVeilidCoreStartupConfig(options: VeilidConfigOptions) {
       hole_punch_receipt_time_ms: 5000,
       network_key_password: '',
       routing_table: {
+        ...defaultConfig.network.routing_table,
         node_id: [],
         node_id_secret: [],
         bootstrap: ['ws://bootstrap.veilid.net:5150/ws'],
