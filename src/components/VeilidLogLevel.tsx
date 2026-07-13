@@ -8,13 +8,13 @@ export const VeilidConfig: React.FC = () => {
     position: 'top-right',
   });
   const [logLevel, setLogLevel] = React.useState(
-    veildCoreInitConfig.logging.api.level
+    veildCoreInitConfig.logging?.api?.level
   );
 
   const onLogLevelChange = React.useCallback(
     (event: React.ChangeEvent<HTMLSelectElement>) => {
       const currentLogLevel = event.target.value as VeilidLogLevel;
-      veildCoreInitConfig.logging.api.level = currentLogLevel;
+      veildCoreInitConfig.logging!.api!.level = currentLogLevel;
       veilidClient.changeLogLevel('api', currentLogLevel);
       console.log('Updated API log level to:', currentLogLevel);
       toast({

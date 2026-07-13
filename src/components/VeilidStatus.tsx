@@ -3,11 +3,7 @@ import { useVeilidStateSelector } from '../hooks/veilid-hooks';
 
 export const VeilidStatus = () => {
   const nodeId = useVeilidStateSelector(
-    (state) =>
-      (
-        state.config?.config.network.routing_table
-          .node_id as unknown as string[]
-      )?.[0]
+    (state) => state.config?.config.network.routingTable.publicKeys?.[0]
   );
 
   const attachmentState =

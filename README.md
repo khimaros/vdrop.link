@@ -16,7 +16,7 @@
 1. A new DHT record is created per DHT chunk, and all subkey chunks are set as that DHT record's value.
 1. The file metadata, and list of DHT record locations for the chunks above are combined into a JSON encoded header, which is also encrypted with the shared secret and a new nonce.
 1. A new DHT record is created, and encrypted file header data is loaded into it.
-1. The user is presented with a file key in the format of `CryptoKind:DhtKeyOfHeader:SharedSecret`
+1. The user is presented with a file key that combines the header's DHT record key (which embeds Veilid's at-rest encryption key) with the app's shared secret, in the format `CryptoKind:DhtKeyOfHeader:EncryptionKey:CryptoKind:SharedSecret`
 
 #### Downloading a file
 
@@ -79,4 +79,48 @@ aws s3 cp dist/ s3://staging.vdrop.link/ --recursive
 
 ```bash
 aws s3 cp dist/ s3://www.vdrop.link/ --recursive
+```
+
+#### Deploy to a VPS with nginx
+
+The site is a static bundle, so any web server can host it. The build uses a
+relative `base` (`./`), so `dist/` works from a domain root or a subpath.
+
+IMPORTANT: a veilid-wasm node bootstraps over `ws://`, and browsers block
+insecure `ws://` connections from an `https://` page. Serve the app over plain
+`http://` so the Veilid connection is allowed (this is why production runs on
+`http://www.vdrop.link`). Terminating TLS in front of it re-triggers the HTTPS
+limitation above.
+
+Build and copy the bundle to the server:
+
+```bash
+npm run build
+rsync -av --delete dist/ user@your-vps:/var/www/vdrop.link/
+```
+
+An example nginx server block:
+
+```nginx
+server {
+    listen 80;
+    server_name vdrop.link www.vdrop.link;
+
+    root /var/www/vdrop.link;
+    index index.html;
+
+    # serve the ~10MB wasm module with the right type and long-lived caching.
+    location ~* \.wasm$ {
+        default_type application/wasm;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
 ```

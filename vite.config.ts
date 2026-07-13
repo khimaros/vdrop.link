@@ -8,6 +8,9 @@ const workspaceRoot = searchForWorkspaceRoot(process.cwd());
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // emit relative asset urls so the build works whether it is served from a
+  // domain root or a subpath (e.g. behind an nginx location prefix).
+  base: './',
   optimizeDeps: {
     exclude: ['@bmv437/veilid-wasm']
   },

@@ -1,7 +1,10 @@
 import {
-  PublicKey,
-  SecretKey,
+  DHTSchema,
+  Nonce,
+  RecordKey,
+  SharedSecret,
   getRoutingContext,
+  veilidClient,
   veilidCrypto,
 } from '../veilid';
 import { textDecoder, textEncoder } from '../utils/marshalling-utils';
@@ -9,6 +12,14 @@ import pRetry from 'p-retry';
 
 const SUBKEY_MAX_SIZE_BYTES = 32 * 1024; // 32KB
 const DHTKEY_MAX_SIZE_BYTES = 1024 * 1024; // 1MB
+
+// the crypto system is instance-based since veilid-wasm 0.5; grab the best
+// available kind lazily so we never touch wasm before it is loaded.
+const getCryptoSystem = () =>
+  veilidClient.getCrypto(veilidCrypto.CRYPTO_KIND_VLD0);
+
+const getSubkeyCount = (schema: DHTSchema): number =>
+  'DFLT' in schema ? schema.DFLT.oCnt : schema.SMPL.oCnt;
 
 function times<T>(n: number, iter: (i: number) => T): T[] {
   const result = [];
@@ -30,8 +41,7 @@ export interface DhtFileHeader {
 
 type OnProgress = (progress: number) => void;
 
-const chunkBytes = (buffer: ArrayBuffer, chunkSize: number): Uint8Array[] => {
-  const bytes = new Uint8Array(buffer);
+const chunkBytes = (bytes: Uint8Array, chunkSize: number): Uint8Array[] => {
   const numChunks = Math.ceil(bytes.byteLength / chunkSize);
   const chunks: Uint8Array[] = [];
   for (let chunkIndex = 0; chunkIndex < numChunks; chunkIndex++) {
@@ -45,42 +55,37 @@ const chunkBytes = (buffer: ArrayBuffer, chunkSize: number): Uint8Array[] => {
   return chunks;
 };
 
+// prefix the ciphertext with the raw nonce bytes so decryption can recover it.
 const encryptBytes = (
-  kind: string,
+  crypto: veilidCrypto,
   bytes: Uint8Array,
-  sharedSecret: string
+  sharedSecret: SharedSecret
 ): Uint8Array => {
-  const nonce = veilidCrypto.randomNonce(kind);
-  const nonceBytes = textEncoder.encode(nonce);
+  const nonce = crypto.randomNonce();
+  const nonceBytes = nonce.toArray();
 
-  const encryptedBytes = veilidCrypto.encryptAead(
-    kind,
-    bytes,
-    nonce,
-    sharedSecret
-  );
+  const encryptedBytes = crypto.encryptAead(bytes, nonce, sharedSecret);
 
-  const result = new Uint8Array(nonce.length + encryptedBytes.length);
+  const result = new Uint8Array(nonceBytes.length + encryptedBytes.length);
   result.set(nonceBytes, 0);
-  result.set(encryptedBytes, nonce.length);
+  result.set(encryptedBytes, nonceBytes.length);
   return result;
 };
 
-const descryptBytes = (
-  kind: string,
+const decryptBytes = (
+  crypto: veilidCrypto,
   bytes: Uint8Array,
-  sharedSecret: string
+  sharedSecret: SharedSecret
 ): Uint8Array => {
-  const nonce = textDecoder.decode(
-    bytes.subarray(0, veilidCrypto.NONCE_LENGTH_ENCODED)
-  );
-  const encryptedBytes = bytes.subarray(veilidCrypto.NONCE_LENGTH_ENCODED);
+  const nonceLength = crypto.nonceLength();
+  const nonce = new Nonce(bytes.subarray(0, nonceLength));
+  const encryptedBytes = bytes.subarray(nonceLength);
 
-  return veilidCrypto.decryptAead(kind, encryptedBytes, nonce, sharedSecret);
+  return crypto.decryptAead(encryptedBytes, nonce, sharedSecret);
 };
 
 const storeBytesIntoKeys = async (
-  kind: string,
+  crypto: veilidCrypto,
   bytes: Uint8Array,
   onProgress?: OnProgress
 ): Promise<string[]> => {
@@ -94,21 +99,16 @@ const storeBytesIntoKeys = async (
     const subKeys = chunkBytes(data, SUBKEY_MAX_SIZE_BYTES);
 
     const routingContext = getRoutingContext();
-    const record = await routingContext.createDhtRecord(
-      {
-        kind: 'DFLT',
-        o_cnt: subKeys.length,
-      },
-      null,
-      kind
-    );
+    const record = await routingContext.createDHTRecord(crypto.kind, {
+      DFLT: { oCnt: subKeys.length },
+    });
 
     try {
       await Promise.all(
         subKeys.map(async (subKey, index) => {
           return pRetry(
             async () => {
-              const result = await routingContext.setDhtValue(
+              const result = await routingContext.setDHTValue(
                 record.key,
                 index,
                 subKey
@@ -129,9 +129,9 @@ const storeBytesIntoKeys = async (
         })
       );
     } finally {
-      await routingContext.closeDhtRecord(record.key);
+      await routingContext.closeDHTRecord(record.key);
     }
-    keys.push(record.key);
+    keys.push(record.key.toString());
   }
 
   return keys;
@@ -143,21 +143,22 @@ const loadBytesFromKeys = async (keys: string[], onProgress: OnProgress) => {
   const chunks = [];
   console.log('Loading file that is split across', keys.length, 'DHT keys');
   for (const key of keys) {
-    const record = await routingContext.openDhtRecord(key);
+    const record = await routingContext.openDHTRecord(RecordKey.parse(key));
+    const subkeyCount = getSubkeyCount(record.schema);
 
     try {
       chunks.push(
         await Promise.all(
-          times(record.schema.o_cnt, async (index) => {
+          times(subkeyCount, async (index) => {
             return pRetry(
               async () => {
-                const value = await routingContext.getDhtValue(
+                const value = await routingContext.getDHTValue(
                   record.key,
                   index,
                   true
                 );
                 if (value?.data) {
-                  progress += (1 / keys.length) * (1 / record.schema.o_cnt);
+                  progress += (1 / keys.length) * (1 / subkeyCount);
                   onProgress?.(progress);
                   return value.data;
                 } else {
@@ -174,7 +175,7 @@ const loadBytesFromKeys = async (keys: string[], onProgress: OnProgress) => {
         )
       );
     } finally {
-      await routingContext.closeDhtRecord(record.key);
+      await routingContext.closeDHTRecord(record.key);
     }
   }
 
@@ -207,16 +208,16 @@ export const storeDhtFile = async ({
 }: StoreDhtFileOptions): Promise<string> => {
   onProgress?.(0);
 
-  const bestKind = veilidCrypto.bestCryptoKind();
-  const sharedSecret = veilidCrypto.randomSharedSecret(bestKind);
+  const crypto = getCryptoSystem();
+  const sharedSecret = crypto.randomSharedSecret();
 
   const fileBuffer = await file.arrayBuffer();
 
   const fileBytes = new Uint8Array(fileBuffer);
 
-  const fileEncrypted = encryptBytes(bestKind, fileBytes, sharedSecret);
+  const fileEncrypted = encryptBytes(crypto, fileBytes, sharedSecret);
 
-  const keys = await storeBytesIntoKeys(bestKind, fileEncrypted, onProgress);
+  const keys = await storeBytesIntoKeys(crypto, fileEncrypted, onProgress);
 
   // header
   const header: DhtFileHeader = {
@@ -230,41 +231,41 @@ export const storeDhtFile = async ({
   };
   const headerBytes = textEncoder.encode(JSON.stringify(header));
 
-  const headerSubKey = encryptBytes(bestKind, headerBytes, sharedSecret);
+  const headerSubKey = encryptBytes(crypto, headerBytes, sharedSecret);
 
   const routingContext = getRoutingContext();
 
-  const record = await routingContext.createDhtRecord(
-    {
-      kind: 'DFLT',
-      // o_cnt: subKeys.length,
-      o_cnt: 1,
-    },
-    null,
-    bestKind
-  );
-  await routingContext.setDhtValue(record.key, 0, headerSubKey);
-  await routingContext.closeDhtRecord(record.key);
+  const record = await routingContext.createDHTRecord(crypto.kind, {
+    DFLT: { oCnt: 1 },
+  });
+  await routingContext.setDHTValue(record.key, 0, headerSubKey);
+  await routingContext.closeDHTRecord(record.key);
 
   return formatFileKey(record.key, sharedSecret);
 };
 
-function formatFileKey(key: string, secret: string) {
-  return `${key}:${secret}`;
+// the file key is the record key followed by the shared secret. a record key
+// serializes as "CryptoKind:record[:encryptionKey]" so it can itself contain a
+// colon, but a shared secret is always exactly "CryptoKind:secret". so the last
+// two colon-separated segments are the secret and everything before is the key.
+function formatFileKey(key: RecordKey, secret: SharedSecret) {
+  return `${key.toString()}:${secret.toString()}`;
 }
 
-function parseFileKey(fileKey: string) {
-  const [kind, key, secret] = fileKey.split(':');
+function parseFileKey(fileKey: string): FileKeyData {
+  const segments = fileKey.split(':');
+  const secret = segments.slice(-2).join(':');
+  const key = segments.slice(0, -2).join(':');
 
   return {
-    key: `${kind}:${key}`,
-    secret,
+    key: RecordKey.parse(key),
+    secret: SharedSecret.parse(secret),
   };
 }
 
 export type FileKeyData = {
-  key: string;
-  secret: string;
+  key: RecordKey;
+  secret: SharedSecret;
 };
 
 export interface LoadFileOptions {
@@ -274,26 +275,26 @@ export interface LoadFileOptions {
 
 interface LoadFileHeaderResult {
   header: DhtFileHeader;
-  secret: SecretKey;
-  key: PublicKey;
+  secret: SharedSecret;
+  key: RecordKey;
 }
 
 export const loadDhtFileHeader = async (
   fileKey: string
 ): Promise<LoadFileHeaderResult> => {
-  const { key, secret }: FileKeyData = parseFileKey(fileKey);
+  const { key, secret } = parseFileKey(fileKey);
   const routingContext = getRoutingContext();
-  const record = await routingContext.openDhtRecord(key);
+  const record = await routingContext.openDHTRecord(key);
 
   try {
-    const bestKind = veilidCrypto.bestCryptoKind();
-    const headerSubKeyEnc = await routingContext.getDhtValue(key, 0, false);
+    const crypto = getCryptoSystem();
+    const headerSubKeyEnc = await routingContext.getDHTValue(key, 0, false);
 
     if (!headerSubKeyEnc?.data) {
       throw new Error('DHT File Header data is empty');
     }
 
-    const headerSubKey = descryptBytes(bestKind, headerSubKeyEnc?.data, secret);
+    const headerSubKey = decryptBytes(crypto, headerSubKeyEnc.data, secret);
     const header: DhtFileHeader = JSON.parse(textDecoder.decode(headerSubKey));
     return {
       header,
@@ -301,7 +302,7 @@ export const loadDhtFileHeader = async (
       secret,
     };
   } finally {
-    routingContext.closeDhtRecord(record.key);
+    routingContext.closeDHTRecord(record.key);
   }
 };
 
@@ -311,13 +312,14 @@ export const loadDhtFile = async ({
 }: LoadFileOptions): Promise<File> => {
   onProgress(0);
 
-  const bestKind = veilidCrypto.bestCryptoKind();
+  const crypto = getCryptoSystem();
   const { header, secret } = await loadDhtFileHeader(fileKey);
 
   const fileBytesEnc = await loadBytesFromKeys(header.keys, onProgress);
-  const fileData = descryptBytes(bestKind, fileBytesEnc, secret);
+  const fileData = decryptBytes(crypto, fileBytesEnc, secret);
 
-  const file = new File([fileData], header.file.name, {
+  // copy into an ArrayBuffer-backed view so it satisfies BlobPart.
+  const file = new File([new Uint8Array(fileData)], header.file.name, {
     lastModified: header.file.lastModified,
     type: header.file.type,
   });
