@@ -43,6 +43,14 @@ export const FileUpload: React.FC = () => {
 
   const progressText = `${Math.floor(progress * 100)}%`;
 
+  // build the share link against the current path (origin + pathname) so it
+  // keeps any deploy subpath, e.g. http://foo.bar/vdrop/?fileKey=...
+  const shareUrl = storeFileData?.fileKey
+    ? `${window.location.origin}${
+        window.location.pathname
+      }?fileKey=${encodeURIComponent(storeFileData.fileKey)}`
+    : '';
+
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Stack>
@@ -104,15 +112,8 @@ export const FileUpload: React.FC = () => {
 
             <Text>You can also share this file using this link:</Text>
             <Code>
-              <Link
-                fontFamily="mono"
-                href={`${window.location.origin}/?fileKey=${encodeURIComponent(
-                  storeFileData.fileKey
-                )}`}
-              >
-                {`${window.location.origin}/?fileKey=${encodeURIComponent(
-                  storeFileData.fileKey
-                )}`}
+              <Link fontFamily="mono" href={shareUrl}>
+                {shareUrl}
               </Link>
             </Code>
           </Stack>
